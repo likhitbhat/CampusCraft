@@ -4,26 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
-        default: "bg-slate-900 text-white hover:bg-slate-800 shadow-sm hover:shadow",
-        accent:
-          "bg-cyan-600 text-white hover:bg-cyan-700 shadow-sm hover:shadow-cyan-600/20",
-        navy:
-          "bg-blue-950 text-white hover:bg-blue-900 shadow-sm hover:shadow-md",
-        outline:
-          "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 shadow-xs",
+        default: "bg-slate-900 text-white hover:bg-slate-800",
+        accent: "bg-cyan-600 text-white hover:bg-cyan-700",
+        navy: "bg-blue-950 text-white hover:bg-blue-900",
+        outline: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
         ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-        destructive: "bg-red-600 text-white hover:bg-red-700 shadow-xs",
-        whatsapp:
-          "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm hover:shadow-emerald-600/20",
+        destructive: "bg-red-600 text-white hover:bg-red-700",
+        whatsapp: "bg-emerald-600 text-white hover:bg-emerald-700",
       },
       size: {
-        default: "min-h-[42px] px-4 py-2",
-        sm: "min-h-[36px] rounded-lg px-3.5 text-xs",
-        lg: "min-h-[48px] rounded-xl px-6 text-base",
+        default: "py-2 px-3 button-md",
+        sm: "py-2 px-3 button-sm",
+        lg: "py-3 px-4 button-lg rounded-xl",
         icon: "h-10 w-10",
       },
     },

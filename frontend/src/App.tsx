@@ -49,6 +49,12 @@ const AdminEnquiriesPage = lazy(() =>
 const AdminPricingPage = lazy(() =>
   import("@/pages/AdminPricingPage").then((m) => ({ default: m.AdminPricingPage }))
 );
+const PrivacyPolicyPage = lazy(() =>
+  import("@/pages/LegalPages").then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsPage = lazy(() =>
+  import("@/pages/LegalPages").then((m) => ({ default: m.TermsPage }))
+);
 const NotFoundPage = lazy(() =>
   import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
 );
@@ -78,6 +84,8 @@ export function App() {
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/how-it-works" element={<HowItWorksPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+                <Route path="/privacy" element={<PrivacyPolicyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
 
                 {/* Auth Pages */}
                 <Route path="/register" element={<RegisterPage />} />

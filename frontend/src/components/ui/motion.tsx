@@ -20,7 +20,7 @@ export function Reveal({ children, className, delayMs = 0 }: RevealProps) {
       return;
     }
 
-    const fallbackTimer = setTimeout(() => setVisible(true), 500);
+    const fallbackTimer = setTimeout(() => setVisible(true), 800);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -33,7 +33,7 @@ export function Reveal({ children, className, delayMs = 0 }: RevealProps) {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px 40px 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px 24px 0px" }
     );
 
     observer.observe(el);
@@ -48,8 +48,8 @@ export function Reveal({ children, className, delayMs = 0 }: RevealProps) {
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
       className={cn(
-        "transition-all duration-500 ease-out will-change-transform",
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5",
+        "transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8",
         className
       )}
     >
@@ -58,66 +58,107 @@ export function Reveal({ children, className, delayMs = 0 }: RevealProps) {
   );
 }
 
-export function AnimatedStat({
-  value,
-  suffix = "",
-  prefix = "",
+/**
+ * Mandatory Tagline Reveal section (B11):
+ * Words start at 30% opacity and transition individually in reading order as the section scrolls into view.
+ */
+export function TaglineReveal({
+  lines,
+  className,
 }: {
-  value: number;
-  suffix?: string;
-  prefix?: string;
+  lines: string[];
+  className?: string;
 }) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const [display, setDisplay] = useState(0);
-  const [started, setStarted] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const wordsByLine = lines.map((line) => line.trim().split(/\s+/));
+  const totalWords = wordsByLine.reduce((acc, arr) => acc + arr.length, 0);
+
+  const [activeWordCount, setActiveWordCount] = useState<number>(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return totalWords;
+    }
+    return 0;
+  });
 
   useEffect(() => {
-    const el = ref.current;
+    const el = containerRef.current;
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplay(value);
+      setActiveWordCount(totalWords);
       return;
     }
 
+    let rafId = 0;
+    let inView = false;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const viewportH = window.innerHeight || 800;
+      // Progress moves smoothly from 0 (entering bottom 85%) to 1 (reaching upper 35%)
+      const start = viewportH * 0.85;
+      const end = viewportH * 0.35;
+      const raw = (start - rect.top) / (start - end);
+      const clamped = Math.min(1, Math.max(0, raw));
+      const count = Math.round(clamped * totalWords);
+      setActiveWordCount((prev) => Math.max(prev, count));
+    };
+
+    const onScroll = () => {
+      if (!inView || rafId) return;
+      rafId = requestAnimationFrame(updateProgress);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setStarted(true);
-          observer.disconnect();
+        inView = Boolean(entries[0]?.isIntersecting);
+        if (inView) {
+          updateProgress();
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.05 }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [value]);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateProgress();
 
-  useEffect(() => {
-    if (!started) return;
-    const duration = 700;
-    const start = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(value * eased));
-      if (progress < 1) {
-        raf = requestAnimationFrame(tick);
-      }
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
     };
+  }, [totalWords]);
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started, value]);
+  let runningIdx = 0;
 
   return (
-    <span ref={ref} className="tabular-nums">
-      {prefix}
-      {display.toLocaleString("en-IN")}
-      {suffix}
-    </span>
+    <div ref={containerRef} className={cn("max-w-[680px]", className)}>
+      <h2 className="heading-2 leading-tight text-slate-950">
+        {wordsByLine.map((words, lineIdx) => (
+          <span key={lineIdx} className="block">
+            {words.map((word, wordIdx) => {
+              const idx = runningIdx++;
+              const isActive = idx < activeWordCount;
+              return (
+                <span
+                  key={`${lineIdx}-${wordIdx}`}
+                  className={cn(
+                    "inline-block transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] mr-2.5",
+                    isActive ? "opacity-100" : "opacity-30"
+                  )}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </h2>
+    </div>
   );
 }
