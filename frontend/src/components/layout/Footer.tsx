@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpenCheck, MessageCircle, ShieldCheck } from "lucide-react";
+import { MessageCircle, ShieldCheck } from "lucide-react";
 
 export function Footer() {
   return (
@@ -8,15 +8,17 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-4">
           <div className="space-y-3 md:col-span-1">
             <Link to="/" className="flex items-center gap-2.5 text-white">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
-                <BookOpenCheck className="h-5 w-5" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="CampusCraft logo"
+                className="h-9 w-9 rounded-xl object-cover border border-slate-800"
+              />
               <span className="text-lg font-extrabold tracking-tight">
                 Campus<span className="text-cyan-400">Craft</span>
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Professional academic project presentations, reports, synopsis, and UML diagrams
+              Professional academic project presentations, reports, synopses, and custom builds
               tailored to your college template.
             </p>
           </div>
