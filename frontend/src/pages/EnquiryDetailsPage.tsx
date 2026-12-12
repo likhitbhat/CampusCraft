@@ -8,7 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { api, downloadPrivateFile, getApiErrorMessage } from "@/lib/api";
+import {
+  downloadPrivateFile,
+  getStudentEnquiryById,
+  recordWhatsappOpened,
+  submitDraftEnquiry,
+} from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import {
   formatBytes,
@@ -18,7 +24,6 @@ import {
   formatInr,
   formatServicePrice,
 } from "@/lib/utils";
-import { Enquiry } from "@/types";
 
 export function EnquiryDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,10 +41,7 @@ export function EnquiryDetailsPage() {
 
   const { data: enquiry, isLoading, error } = useQuery({
     queryKey: ["enquiry", id],
-    queryFn: async () => {
-      const res = await api.get<{ enquiry: Enquiry }>(`/enquiries/${id}`);
-      return res.data.enquiry;
-    },
+    queryFn: () => getStudentEnquiryById(id || ""),
     enabled: Boolean(id),
     refetchInterval: 15000,
   });
@@ -47,7 +49,7 @@ export function EnquiryDetailsPage() {
   const trackOpenedMutation = useMutation({
     mutationFn: async () => {
       if (!id) return;
-      await api.post(`/enquiries/${id}/whatsapp-opened`);
+      await recordWhatsappOpened(id);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["enquiry", id] });
@@ -57,7 +59,7 @@ export function EnquiryDetailsPage() {
   const submitDraftMutation = useMutation({
     mutationFn: async () => {
       if (!id) return;
-      await api.post(`/enquiries/${id}/submit-draft`);
+      await submitDraftEnquiry(id);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["enquiry", id] });
@@ -72,7 +74,7 @@ export function EnquiryDetailsPage() {
   if (error || !enquiry) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-14">
-        <Alert variant="error">{getApiErrorMessage(error, "Enquiry not found.")}</Alert>
+        <Alert variant="error">{getSupabaseErrorMessage(error, "Enquiry not found.")}</Alert>
       </div>
     );
   }
@@ -254,11 +256,7 @@ export function EnquiryDetailsPage() {
                     size="sm"
                     variant="outline"
                     onClick={() =>
-                      void downloadPrivateFile(
-                        enquiry.enquiryId,
-                        file.fileId,
-                        file.originalName
-                      )
+                      void downloadPrivateFile(enquiry, file.fileId, file.originalName)
                     }
                   >
                     <DownloadSimple size={14} />
@@ -294,11 +292,7 @@ export function EnquiryDetailsPage() {
                     size="sm"
                     variant="accent"
                     onClick={() =>
-                      void downloadPrivateFile(
-                        enquiry.enquiryId,
-                        file.fileId,
-                        file.originalName
-                      )
+                      void downloadPrivateFile(enquiry, file.fileId, file.originalName)
                     }
                   >
                     <DownloadSimple size={14} />

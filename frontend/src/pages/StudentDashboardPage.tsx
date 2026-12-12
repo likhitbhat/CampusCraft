@@ -7,10 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
-import { api, downloadPrivateFile } from "@/lib/api";
+import { downloadPrivateFile, listMyEnquiries } from "@/lib/dataService";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatDate, formatInr } from "@/lib/utils";
-import { Enquiry } from "@/types";
 
 export function StudentDashboardPage() {
   usePageMeta({
@@ -24,10 +23,7 @@ export function StudentDashboardPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["my-enquiries"],
-    queryFn: async () => {
-      const res = await api.get<{ enquiries: Enquiry[] }>("/enquiries/my");
-      return res.data.enquiries;
-    },
+    queryFn: listMyEnquiries,
   });
 
   const enquiries = Array.isArray(data) ? data : [];
@@ -149,11 +145,7 @@ export function StudentDashboardPage() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              void downloadPrivateFile(
-                                enq.enquiryId,
-                                df.fileId,
-                                df.originalName
-                              )
+                              void downloadPrivateFile(enq, df.fileId, df.originalName)
                             }
                           >
                             <Download size={14} />

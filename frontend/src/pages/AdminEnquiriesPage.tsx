@@ -18,10 +18,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, downloadPrivateFile, getApiErrorMessage } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import {
+  adminUpdateEnquiry,
+  adminUploadDeliverables,
+  downloadPrivateFile,
+  getAdminEnquiryDetail,
+  listAdminEnquiries,
+} from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatBytes, formatDate, formatDateTime, formatInr } from "@/lib/utils";
-import { Enquiry, EnquiryStatus } from "@/types";
+import { EnquiryStatus } from "@/types";
 
 const FILTER_TABS = [
   { key: "all", label: "All" },
@@ -52,6 +60,7 @@ export function AdminEnquiriesPage() {
     noIndex: true,
   });
 
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -80,25 +89,18 @@ export function AdminEnquiriesPage() {
 
   const { data: enquiriesData, isLoading } = useQuery({
     queryKey: ["admin-enquiries", statusFilter, debouncedSearch, page],
-    queryFn: async () => {
-      const res = await api.get<{
-        enquiries: Enquiry[];
-        pagination?: { page: number; limit: number; total: number; totalPages: number };
-      }>("/admin/enquiries", {
-        params: { status: statusFilter, search: debouncedSearch, page, limit: 20 },
-      });
-      return res.data;
-    },
+    queryFn: () =>
+      listAdminEnquiries({
+        status: statusFilter,
+        search: debouncedSearch,
+        page,
+        limit: 20,
+      }),
   });
 
   const { data: detailData } = useQuery({
     queryKey: ["admin-enquiry-detail", selectedId],
-    queryFn: async () => {
-      const res = await api.get<{ enquiry: Enquiry; whatsappContactLink: string }>(
-        `/admin/enquiries/${selectedId}`
-      );
-      return res.data;
-    },
+    queryFn: () => getAdminEnquiryDetail(selectedId || ""),
     enabled: Boolean(selectedId),
   });
 
@@ -123,12 +125,9 @@ export function AdminEnquiriesPage() {
   }, [activeEnquiry]);
 
   const updateMutation = useMutation({
-    mutationFn: async (payload: Record<string, unknown>) => {
-      const res = await api.patch<{ enquiry: Enquiry }>(
-        `/admin/enquiries/${selectedId}`,
-        payload
-      );
-      return res.data.enquiry;
+    mutationFn: async (payload: Parameters<typeof adminUpdateEnquiry>[2]) => {
+      if (!activeEnquiry) throw new Error("No enquiry loaded.");
+      return adminUpdateEnquiry(activeEnquiry, user?.name || "CampusCraft Admin", payload);
     },
     onSuccess: () => {
       setFeedback("Enquiry updated successfully.");
@@ -137,22 +136,21 @@ export function AdminEnquiriesPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
     },
     onError: (err) => {
-      setFeedback(getApiErrorMessage(err));
+      setFeedback(getSupabaseErrorMessage(err));
     },
   });
 
   const uploadDeliverableMutation = useMutation({
     mutationFn: async (files: FileList) => {
-      const formData = new FormData();
-      Array.from(files).forEach((f) => formData.append("files", f));
-      await api.post(`/admin/enquiries/${selectedId}/deliverables`, formData);
+      if (!activeEnquiry) throw new Error("No enquiry loaded.");
+      return adminUploadDeliverables(activeEnquiry, files);
     },
     onSuccess: () => {
       setFeedback("Delivered file uploaded for student download.");
       void queryClient.invalidateQueries({ queryKey: ["admin-enquiry-detail", selectedId] });
     },
     onError: (err) => {
-      setFeedback(getApiErrorMessage(err));
+      setFeedback(getSupabaseErrorMessage(err));
     },
   });
 
@@ -468,11 +466,7 @@ export function AdminEnquiriesPage() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              void downloadPrivateFile(
-                                activeEnquiry.enquiryId,
-                                f.fileId,
-                                f.originalName
-                              )
+                              void downloadPrivateFile(activeEnquiry, f.fileId, f.originalName)
                             }
                           >
                             <DownloadSimple size={14} />

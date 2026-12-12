@@ -6,11 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
-import { api, getApiErrorMessage } from "@/lib/api";
-import { User } from "@/types";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 
 export function AdminLoginPage() {
-  const { setSession } = useAuth();
+  const { signInWithPassword, logout } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -24,14 +23,15 @@ export function AdminLoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post<{ token: string; user: User }>("/auth/admin/login", {
-        email,
-        password,
-      });
-      setSession(res.data.token, res.data.user);
+      const user = await signInWithPassword(email, password);
+      if (user.role !== "admin") {
+        await logout();
+        setError("Access denied. Administrator account required.");
+        return;
+      }
       navigate("/admin", { replace: true });
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      setError(getSupabaseErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,8 @@ export function AdminLoginPage() {
           </div>
           <CardTitle className="font-display text-2xl">Administrator login</CardTitle>
           <CardDescription>
-            Sign in with administrator credentials to review confirmed enquiries, files, and pricing.
+            Sign in with your Supabase administrator account to review confirmed enquiries, files,
+            and pricing.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -96,30 +97,6 @@ export function AdminLoginPage() {
               {loading ? "Authenticating" : "Sign in to admin console"}
             </Button>
           </form>
-
-          {import.meta.env.DEV && (
-            <div className="mt-5 rounded-xl border border-[#1f1b16]/10 bg-[#efe9df]/60 p-3.5 text-xs text-[#5e554a]">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-medium text-[#1f1b16]">Sample admin credentials</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#5e554a]">
-                    admin@campuscraft.in / Admin@CampusCraft2026!
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setEmail("admin@campuscraft.in");
-                    setPassword("Admin@CampusCraft2026!");
-                  }}
-                >
-                  Fill
-                </Button>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>

@@ -19,20 +19,11 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/motion";
-import { api } from "@/lib/api";
+import { fetchPublicServices } from "@/lib/dataService";
 import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatInr } from "@/lib/utils";
-import { ServiceCategory, ServiceItem } from "@/types";
-
-interface PublicServicesResponse {
-  services: ServiceItem[];
-  pricingDisclaimer: string;
-  whatsapp?: {
-    businessNumber?: string;
-    cloudApiEnabled?: boolean;
-  };
-}
+import { ServiceCategory } from "@/types";
 
 const faqs = [
   {
@@ -180,10 +171,7 @@ export function HomePage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-services"],
-    queryFn: async () => {
-      const res = await api.get<PublicServicesResponse>("/services");
-      return res.data;
-    },
+    queryFn: fetchPublicServices,
     retry: false,
   });
 

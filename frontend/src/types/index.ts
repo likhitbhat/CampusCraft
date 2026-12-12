@@ -63,6 +63,7 @@ export type FileCategory =
 
 export interface UploadedFileItem {
   fileId: string;
+  storagePath?: string;
   originalName: string;
   mimeType: string;
   size: number;

@@ -1,16 +1,15 @@
 import React, { useState } from "react";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { Eye, EyeSlash, GoogleLogo } from "@phosphor-icons/react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
-import { api, getApiErrorMessage } from "@/lib/api";
-import { User } from "@/types";
+import { getSupabaseErrorMessage, isSupabaseConfigured } from "@/lib/supabase";
 
 export function RegisterPage() {
-  const { setSession } = useAuth();
+  const { signUpStudent, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -26,7 +25,9 @@ export function RegisterPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [infoNotice, setInfoNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,14 +37,31 @@ export function RegisterPage() {
     }
     setLoading(true);
     setError(null);
+    setInfoNotice(null);
     try {
-      const res = await api.post<{ token: string; user: User }>("/auth/register", form);
-      setSession(res.data.token, res.data.user);
-      navigate("/dashboard");
+      const result = await signUpStudent(form);
+      if (result.emailConfirmationRequired) {
+        setInfoNotice(
+          "Account created. Please verify your email using the link sent to your inbox, then sign in."
+        );
+      } else {
+        navigate("/dashboard");
+      }
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      setError(getSupabaseErrorMessage(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    setError(null);
+    try {
+      await signInWithGoogle("/submit");
+    } catch (err) {
+      setError(getSupabaseErrorMessage(err));
+      setGoogleLoading(false);
     }
   };
 
@@ -54,16 +72,40 @@ export function RegisterPage() {
           <p className="font-mono text-xs text-[#8f6214]">Student onboarding</p>
           <CardTitle className="font-display text-2xl">Student registration</CardTitle>
           <CardDescription>
-            Create your CampusCraft student account to submit project enquiries and track WhatsApp
-            confirmations.
+            Create your CampusCraft account with Google or email to submit enquiries and track
+            WhatsApp confirmations.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="error" className="mb-4">
-              {error}
+        <CardContent className="space-y-5">
+          {!isSupabaseConfigured && (
+            <Alert variant="warning">
+              Supabase environment keys are not connected yet. Set VITE_SUPABASE_URL and
+              VITE_SUPABASE_ANON_KEY to enable registration.
             </Alert>
           )}
+          {error && <Alert variant="error">{error}</Alert>}
+          {infoNotice && <Alert variant="success">{infoNotice}</Alert>}
+
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="w-full"
+            disabled={googleLoading || loading}
+            onClick={handleGoogle}
+          >
+            <GoogleLogo size={18} weight="bold" />
+            <span>{googleLoading ? "Redirecting to Google" : "Continue with Google"}</span>
+          </Button>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#1f1b16]/10" />
+            <span className="mx-3 font-mono text-xs text-[#7b7266]">
+              or register with email
+            </span>
+            <div className="flex-grow border-t border-[#1f1b16]/10" />
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -193,12 +235,18 @@ export function RegisterPage() {
               </label>
             </div>
 
-            <Button type="submit" variant="navy" className="w-full" size="lg" disabled={loading}>
+            <Button
+              type="submit"
+              variant="navy"
+              className="w-full"
+              size="lg"
+              disabled={loading || googleLoading}
+            >
               {loading ? "Creating account" : "Create student account"}
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-[#5e554a]">
+          <p className="text-center text-sm text-[#5e554a]">
             Already registered?{" "}
             <Link to="/login" className="font-medium text-[#8f6214] hover:underline">
               Sign in here

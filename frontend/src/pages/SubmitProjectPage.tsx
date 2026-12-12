@@ -10,10 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/context/AuthContext";
-import { api, getApiErrorMessage } from "@/lib/api";
+import { createStudentEnquiry, fetchPublicServices } from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatEstimateWithCustom, formatServicePrice } from "@/lib/utils";
-import { Enquiry, ServiceItem } from "@/types";
 
 const STEP_TITLES = [
   "Personal details",
@@ -116,12 +116,7 @@ export function SubmitProjectPage() {
 
   const { data: servicesData, isLoading: loadingServices } = useQuery({
     queryKey: ["public-services"],
-    queryFn: async () => {
-      const res = await api.get<{ services: ServiceItem[]; pricingDisclaimer: string }>(
-        "/services"
-      );
-      return res.data;
-    },
+    queryFn: fetchPublicServices,
   });
 
   const services = servicesData?.services ?? [];
@@ -209,39 +204,33 @@ export function SubmitProjectPage() {
       return;
     }
 
+    if (!user) {
+      setError("Please sign in before submitting your project enquiry.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     setUploadProgress(5);
 
     try {
-      const formData = new FormData();
-      formData.append("personalInfo", JSON.stringify(personalInfo));
-      formData.append("projectInfo", JSON.stringify(projectInfo));
-      formData.append("serviceIds", JSON.stringify(selectedServiceIds));
-      formData.append("consentAccepted", "true");
-      formData.append("saveAsDraft", saveAsDraft ? "true" : "false");
-      formData.append("fileCategories", JSON.stringify(files.map((item) => item.category)));
-
-      for (const item of files) {
-        formData.append("files", item.file);
-      }
-
-      const res = await api.post<{ enquiry: Enquiry }>("/enquiries", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-        onUploadProgress: (evt) => {
-          if (evt.total) {
-            const pct = Math.round((evt.loaded / evt.total) * 100);
-            setUploadProgress(pct);
-          }
-        },
+      const enquiry = await createStudentEnquiry({
+        userId: user.id,
+        personalInfo,
+        projectInfo,
+        serviceIds: selectedServiceIds,
+        files: files.map((item) => ({ file: item.file, category: item.category })),
+        saveAsDraft,
+        consentAccepted: true,
+        onProgress: (pct) => setUploadProgress(pct),
       });
 
       sessionStorage.removeItem(draftStorageKey);
-      navigate(`/enquiries/${res.data.enquiry.enquiryId}`, {
+      navigate(`/enquiries/${enquiry.enquiryId}`, {
         state: { justSubmitted: !saveAsDraft },
       });
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      setError(getSupabaseErrorMessage(err));
       setUploadProgress(0);
     } finally {
       setSubmitting(false);

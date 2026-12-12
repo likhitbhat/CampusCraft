@@ -4,10 +4,9 @@ import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { api } from "@/lib/api";
+import { fetchAdminAnalytics, listAdminEnquiries } from "@/lib/dataService";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatDate, formatInr } from "@/lib/utils";
-import { AdminAnalytics, Enquiry } from "@/types";
 
 export function AdminDashboardPage() {
   usePageMeta({
@@ -19,22 +18,16 @@ export function AdminDashboardPage() {
 
   const { data: analyticsData, isLoading: loadingStats } = useQuery({
     queryKey: ["admin-analytics"],
-    queryFn: async () => {
-      const res = await api.get<{ analytics: AdminAnalytics }>("/admin/analytics");
-      return res.data.analytics;
-    },
+    queryFn: fetchAdminAnalytics,
   });
 
-  const { data: enquiriesData } = useQuery({
-    queryKey: ["admin-enquiries", "all", ""],
-    queryFn: async () => {
-      const res = await api.get<{ enquiries: Enquiry[] }>("/admin/enquiries");
-      return res.data.enquiries;
-    },
+  const { data: enquiriesResult } = useQuery({
+    queryKey: ["admin-enquiries", "all", "", 1],
+    queryFn: () => listAdminEnquiries({ status: "all", search: "", page: 1, limit: 6 }),
   });
 
   const analytics = analyticsData;
-  const recent = (Array.isArray(enquiriesData) ? enquiriesData : []).slice(0, 6);
+  const recent = enquiriesResult?.enquiries ?? [];
 
   const metricCards = [
     { label: "Total enquiries", value: analytics?.totalEnquiries ?? 0, sub: "All submissions" },

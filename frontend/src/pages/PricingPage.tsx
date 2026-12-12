@@ -6,11 +6,10 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/lib/api";
+import { fetchPublicServices } from "@/lib/dataService";
 import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatEstimateWithCustom, formatServicePrice } from "@/lib/utils";
-import { ServiceItem } from "@/types";
 
 export function PricingPage() {
   usePageMeta({
@@ -24,12 +23,7 @@ export function PricingPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-services"],
-    queryFn: async () => {
-      const res = await api.get<{ services: ServiceItem[]; pricingDisclaimer: string }>(
-        "/services"
-      );
-      return res.data;
-    },
+    queryFn: fetchPublicServices,
     retry: false,
   });
 

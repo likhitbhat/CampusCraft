@@ -5,11 +5,11 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/lib/api";
+import { fetchPublicServices } from "@/lib/dataService";
 import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatServicePrice } from "@/lib/utils";
-import { ServiceCategory, ServiceItem } from "@/types";
+import { ServiceCategory } from "@/types";
 
 const CATEGORIES: Array<{ key: "all" | ServiceCategory; label: string }> = [
   { key: "all", label: "All services" },
@@ -31,12 +31,7 @@ export function ServicesPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-services"],
-    queryFn: async () => {
-      const res = await api.get<{ services: ServiceItem[]; pricingDisclaimer: string }>(
-        "/services"
-      );
-      return res.data;
-    },
+    queryFn: fetchPublicServices,
     retry: false,
   });
 

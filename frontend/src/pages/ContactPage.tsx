@@ -5,7 +5,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
-import { api, getApiErrorMessage } from "@/lib/api";
+import { fetchPublicServices, submitContactMessage } from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 export function ContactPage() {
@@ -30,10 +31,7 @@ export function ContactPage() {
 
   const { data } = useQuery({
     queryKey: ["public-services"],
-    queryFn: async () => {
-      const res = await api.get<{ whatsapp?: { businessNumber?: string } }>("/services");
-      return res.data;
-    },
+    queryFn: fetchPublicServices,
     retry: false,
   });
 
@@ -50,11 +48,11 @@ export function ContactPage() {
     setSubmitting(true);
     setStatus(null);
     try {
-      const res = await api.post<{ message: string }>("/contact", form);
-      setStatus({ type: "success", text: res.data.message });
+      const res = await submitContactMessage(form);
+      setStatus({ type: "success", text: res.message });
       setForm({ name: "", email: "", whatsappNumber: "", subject: "", message: "" });
     } catch (err) {
-      setStatus({ type: "error", text: getApiErrorMessage(err) });
+      setStatus({ type: "error", text: getSupabaseErrorMessage(err) });
     } finally {
       setSubmitting(false);
     }

@@ -9,7 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, getApiErrorMessage } from "@/lib/api";
+import {
+  adminCreateService,
+  adminUpdateService,
+  fetchAdminServices,
+} from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatInr } from "@/lib/utils";
 import { ServiceCategory, ServiceItem } from "@/types";
@@ -42,34 +47,28 @@ export function AdminPricingPage() {
 
   const { data: services, isLoading } = useQuery({
     queryKey: ["admin-services"],
-    queryFn: async () => {
-      const res = await api.get<{ services: ServiceItem[] }>("/admin/services");
-      return res.data.services;
-    },
+    queryFn: fetchAdminServices,
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<ServiceItem> }) => {
-      await api.patch(`/admin/services/${id}`, patch);
-    },
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<ServiceItem> }) =>
+      adminUpdateService(id, patch),
     onSuccess: () => {
       setNotice({ type: "success", text: "Service pricing updated." });
       void queryClient.invalidateQueries({ queryKey: ["admin-services"] });
       void queryClient.invalidateQueries({ queryKey: ["public-services"] });
     },
     onError: (err) => {
-      setNotice({ type: "error", text: getApiErrorMessage(err) });
+      setNotice({ type: "error", text: getSupabaseErrorMessage(err) });
     },
   });
 
   const createMutation = useMutation({
-    mutationFn: async () => {
-      await api.post("/admin/services", {
+    mutationFn: () =>
+      adminCreateService({
         ...newService,
         startingPrice: Number(newService.startingPrice),
-        features: [],
-      });
-    },
+      }),
     onSuccess: () => {
       setNotice({ type: "success", text: "New service added to catalog." });
       setNewService({
@@ -86,7 +85,7 @@ export function AdminPricingPage() {
       void queryClient.invalidateQueries({ queryKey: ["public-services"] });
     },
     onError: (err) => {
-      setNotice({ type: "error", text: getApiErrorMessage(err) });
+      setNotice({ type: "error", text: getSupabaseErrorMessage(err) });
     },
   });
 

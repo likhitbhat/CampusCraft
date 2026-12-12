@@ -1,0 +1,7 @@
+project_id = "campuscraft"
+
+[functions.enquiry-notify]
+verify_jwt = true
+
+[functions.whatsapp-webhook]
+verify_jwt = false

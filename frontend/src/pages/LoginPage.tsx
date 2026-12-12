@@ -1,16 +1,15 @@
 import React, { useState } from "react";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { Eye, EyeSlash, GoogleLogo } from "@phosphor-icons/react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
-import { api, getApiErrorMessage } from "@/lib/api";
-import { User } from "@/types";
+import { getSupabaseErrorMessage, isSupabaseConfigured } from "@/lib/supabase";
 
 export function LoginPage() {
-  const { setSession } = useAuth();
+  const { signInWithPassword, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || "/dashboard";
@@ -20,22 +19,30 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post<{ token: string; user: User }>("/auth/login", {
-        email,
-        password,
-      });
-      setSession(res.data.token, res.data.user);
-      navigate(res.data.user.role === "admin" ? "/admin" : from, { replace: true });
+      const user = await signInWithPassword(email, password);
+      navigate(user.role === "admin" ? "/admin" : from, { replace: true });
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      setError(getSupabaseErrorMessage(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    setError(null);
+    try {
+      await signInWithGoogle(from);
+    } catch (err) {
+      setError(getSupabaseErrorMessage(err));
+      setGoogleLoading(false);
     }
   };
 
@@ -46,15 +53,38 @@ export function LoginPage() {
           <p className="font-mono text-xs text-[#8f6214]">Student portal</p>
           <CardTitle className="font-display text-2xl">Student login</CardTitle>
           <CardDescription>
-            Sign in to submit project documentation enquiries and track WhatsApp confirmations.
+            Sign in with Google or email to submit project enquiries and track WhatsApp
+            confirmations.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="error" className="mb-4">
-              {error}
+        <CardContent className="space-y-4">
+          {!isSupabaseConfigured && (
+            <Alert variant="warning">
+              Supabase environment keys are not connected yet. Set VITE_SUPABASE_URL and
+              VITE_SUPABASE_ANON_KEY to enable authentication.
             </Alert>
           )}
+
+          {error && <Alert variant="error">{error}</Alert>}
+
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="w-full"
+            disabled={googleLoading || loading}
+            onClick={handleGoogle}
+          >
+            <GoogleLogo size={18} weight="bold" />
+            <span>{googleLoading ? "Redirecting to Google" : "Continue with Google"}</span>
+          </Button>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#1f1b16]/10" />
+            <span className="mx-3 font-mono text-xs text-[#7b7266]">or with email</span>
+            <div className="flex-grow border-t border-[#1f1b16]/10" />
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="login-email">Email address</Label>
@@ -91,12 +121,18 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
-            <Button type="submit" variant="navy" className="w-full" size="lg" disabled={loading}>
+            <Button
+              type="submit"
+              variant="navy"
+              className="w-full"
+              size="lg"
+              disabled={loading || googleLoading}
+            >
               {loading ? "Signing in" : "Sign in"}
             </Button>
           </form>
 
-          <div className="mt-5 space-y-2 text-center text-sm text-[#5e554a]">
+          <div className="pt-2 space-y-2 text-center text-sm text-[#5e554a]">
             <p>
               New to CampusCraft?{" "}
               <Link to="/register" className="font-medium text-[#8f6214] hover:underline">
@@ -110,30 +146,6 @@ export function LoginPage() {
               </Link>
             </p>
           </div>
-
-          {import.meta.env.DEV && (
-            <div className="mt-5 rounded-xl border border-[#1f1b16]/10 bg-[#efe9df]/60 p-3.5 text-xs text-[#5e554a]">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-medium text-[#1f1b16]">Sample student credentials</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#5e554a]">
-                    student@campuscraft.in / Student@123!
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setEmail("student@campuscraft.in");
-                    setPassword("Student@123!");
-                  }}
-                >
-                  Fill
-                </Button>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>
