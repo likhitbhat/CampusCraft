@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
-  Download,
-  ExternalLink,
-  FileUp,
-  MessageCircle,
+  ArrowSquareOut,
+  DownloadSimple,
+  FileArrowUp,
+  MagnifyingGlass,
   PhoneCall,
-  Search,
-} from "lucide-react";
+  WhatsappLogo,
+} from "@phosphor-icons/react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Alert } from "@/components/ui/alert";
@@ -28,7 +28,7 @@ const FILTER_TABS = [
   { key: "pending", label: "Pending" },
   { key: "confirmed", label: "Confirmed" },
   { key: "contacted", label: "Contacted" },
-  { key: "in_progress", label: "In Progress" },
+  { key: "in_progress", label: "In progress" },
   { key: "completed", label: "Completed" },
 ];
 
@@ -70,7 +70,6 @@ export function AdminEnquiriesPage() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Form states inside detail dialog
   const [editStatus, setEditStatus] = useState<EnquiryStatus>("Confirmed");
   const [adminNotes, setAdminNotes] = useState("");
   const [customQuote, setCustomQuote] = useState("");
@@ -195,17 +194,15 @@ export function AdminEnquiriesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Admin Dashboard
-          </Link>
-          <h1 className="mt-1 text-3xl font-extrabold text-slate-950">Enquiry Management</h1>
-        </div>
+      <div className="border-b border-[#1f1b16]/10 pb-6">
+        <Link
+          to="/admin"
+          className="inline-flex items-center gap-1.5 text-sm text-[#5e554a] hover:text-[#1f1b16]"
+        >
+          <ArrowLeft size={16} />
+          <span>Admin dashboard</span>
+        </Link>
+        <h1 className="font-display heading-2 mt-1 text-[#1f1b16]">Enquiry management</h1>
       </div>
 
       {/* Filters & Search */}
@@ -220,10 +217,10 @@ export function AdminEnquiriesPage() {
                   setStatusFilter(tab.key);
                   setPage(1);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   statusFilter === tab.key
-                    ? "bg-blue-950 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-[#1f1b16] text-[#f7f4ee]"
+                    : "bg-[#efe9df]/70 text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
                 }`}
               >
                 {tab.label}
@@ -231,12 +228,12 @@ export function AdminEnquiriesPage() {
             ))}
           </div>
 
-          <div className="relative w-full lg:w-80">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <div className="relative w-full lg:w-72">
+            <MagnifyingGlass size={16} className="absolute left-3 top-3 text-[#7b7266]" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search name, phone, or CC-2026-001..."
+              placeholder="Search"
               className="pl-9"
             />
           </div>
@@ -247,18 +244,18 @@ export function AdminEnquiriesPage() {
       <Card>
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="border-b border-[#1f1b16]/10 bg-[#efe9df]/50 text-xs font-medium text-[#5e554a]">
               <tr>
-                <th className="px-5 py-3">Enquiry ID</th>
-                <th className="px-5 py-3">Student & College</th>
-                <th className="px-5 py-3">Project & Services</th>
-                <th className="px-5 py-3">Files</th>
-                <th className="px-5 py-3">Estimate / Quote</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-5 py-3 font-medium">Enquiry ID</th>
+                <th className="px-5 py-3 font-medium">Student &amp; college</th>
+                <th className="px-5 py-3 font-medium">Project &amp; services</th>
+                <th className="px-5 py-3 font-medium">Files</th>
+                <th className="px-5 py-3 font-medium">Estimate / quote</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1f1b16]/10">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-6">
@@ -271,42 +268,42 @@ export function AdminEnquiriesPage() {
                 </tr>
               ) : enquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-8 text-center text-[#7b7266]">
                     No matching enquiries found.
                   </td>
                 </tr>
               ) : (
                 enquiries.map((enq) => (
-                  <tr key={enq._id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4 font-mono font-bold text-blue-950">
+                  <tr key={enq._id} className="hover:bg-[#efe9df]/30">
+                    <td className="px-5 py-4 font-mono font-medium text-[#8f6214] tabular">
                       {enq.enquiryId}
-                      <div className="text-[11px] font-sans font-normal text-slate-500 mt-0.5">
+                      <div className="text-[11px] font-sans font-normal text-[#7b7266] mt-0.5 tabular">
                         {formatDate(enq.createdAt)}
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">
-                        {enq.personalInfo.studentName}
+                      <p className="font-medium text-[#1f1b16]">{enq.personalInfo.studentName}</p>
+                      <p className="font-mono text-xs text-[#7b7266] tabular">
+                        {enq.personalInfo.whatsappNumber}
                       </p>
-                      <p className="text-xs text-slate-500">{enq.personalInfo.whatsappNumber}</p>
-                      <p className="text-xs text-slate-500">{enq.personalInfo.collegeName}</p>
+                      <p className="text-xs text-[#7b7266]">{enq.personalInfo.collegeName}</p>
                     </td>
                     <td className="px-5 py-4 max-w-xs">
-                      <p className="font-medium text-slate-900 truncate">
+                      <p className="font-medium text-[#1f1b16] truncate">
                         {enq.projectInfo.projectTitle}
                       </p>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {enq.selectedServices.map((s) => (
-                          <Badge key={s.slug} variant="default" className="text-[10px]">
+                          <Badge key={s.slug} variant="default" className="text-[11px]">
                             {s.name}
                           </Badge>
                         ))}
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-xs text-slate-600">
+                    <td className="px-5 py-4 font-mono text-xs text-[#5e554a] tabular">
                       {enq.files.length} uploaded
                     </td>
-                    <td className="px-5 py-4 font-bold text-slate-900">
+                    <td className="px-5 py-4 font-mono font-medium text-[#1f1b16] tabular">
                       {formatInr(
                         enq.pricing.finalQuote ??
                           enq.pricing.customQuote ??
@@ -334,7 +331,7 @@ export function AdminEnquiriesPage() {
       </Card>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-slate-600">
+        <div className="flex items-center justify-between text-xs text-[#5e554a] tabular">
           <span>
             Page {pagination.page} of {pagination.totalPages} ({pagination.total} enquiries)
           </span>
@@ -366,36 +363,32 @@ export function AdminEnquiriesPage() {
             <div className="space-y-6">
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-3 pr-8">
-                  <DialogTitle>{activeEnquiry.enquiryId}</DialogTitle>
+                  <DialogTitle className="font-mono tabular">{activeEnquiry.enquiryId}</DialogTitle>
                   <StatusBadge status={activeEnquiry.status} />
                   {activeEnquiry.whatsapp.confirmedAt && (
                     <Badge variant="emerald">
-                      WA Confirmed {formatDateTime(activeEnquiry.whatsapp.confirmedAt)}
+                      WA confirmed {formatDateTime(activeEnquiry.whatsapp.confirmedAt)}
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-slate-600">
-                  {activeEnquiry.projectInfo.projectTitle}
-                </p>
+                <p className="text-sm text-[#5e554a]">{activeEnquiry.projectInfo.projectTitle}</p>
               </DialogHeader>
 
               {feedback && <Alert variant="info">{feedback}</Alert>}
 
-              {/* Student & WhatsApp Actions */}
-              <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+              <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 text-sm">
                 <div className="space-y-1">
-                  <p className="font-bold text-slate-900">
+                  <p className="font-medium text-[#1f1b16]">
                     {activeEnquiry.personalInfo.studentName}
                   </p>
-                  <p className="text-slate-600">
-                    {activeEnquiry.personalInfo.collegeName} •{" "}
-                    {activeEnquiry.personalInfo.department} (
-                    {activeEnquiry.personalInfo.semester})
+                  <p className="text-[#5e554a]">
+                    {activeEnquiry.personalInfo.collegeName} —{" "}
+                    {activeEnquiry.personalInfo.department} ({activeEnquiry.personalInfo.semester})
                   </p>
-                  <p className="text-slate-600">{activeEnquiry.personalInfo.university}</p>
-                  <p className="text-slate-600">
-                    {activeEnquiry.personalInfo.email} •{" "}
-                    <span className="font-mono">
+                  <p className="text-[#5e554a]">{activeEnquiry.personalInfo.university}</p>
+                  <p className="text-[#5e554a]">
+                    {activeEnquiry.personalInfo.email} —{" "}
+                    <span className="font-mono tabular">
                       {activeEnquiry.personalInfo.whatsappNumber}
                     </span>
                   </p>
@@ -409,9 +402,9 @@ export function AdminEnquiriesPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <MessageCircle className="h-4 w-4" />
-                        Contact on WhatsApp
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <WhatsappLogo size={16} />
+                        <span>Contact on WhatsApp</span>
+                        <ArrowSquareOut size={14} />
                       </a>
                     </Button>
                   )}
@@ -422,28 +415,29 @@ export function AdminEnquiriesPage() {
                     onClick={() => updateMutation.mutate({ markContacted: true })}
                     disabled={updateMutation.isPending}
                   >
-                    <PhoneCall className="h-4 w-4" />
-                    Mark Contacted
+                    <PhoneCall size={16} />
+                    <span>Mark contacted</span>
                   </Button>
                 </div>
               </div>
 
-              {/* Project Description & Uploaded Files */}
               <div className="grid gap-4 md:grid-cols-2">
                 <Card>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Project Details</CardTitle>
+                    <CardTitle className="text-sm">Project details</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-2 text-xs text-slate-700">
+                  <CardContent className="space-y-2 text-xs text-[#5e554a]">
                     <p>{activeEnquiry.projectInfo.projectDescription}</p>
                     <p>
-                      <strong>Objectives:</strong> {activeEnquiry.projectInfo.projectObjectives}
+                      <strong className="text-[#1f1b16]">Objectives:</strong>{" "}
+                      {activeEnquiry.projectInfo.projectObjectives}
                     </p>
                     <p>
-                      <strong>Tech:</strong> {activeEnquiry.projectInfo.technologiesUsed}
+                      <strong className="text-[#1f1b16]">Tech:</strong>{" "}
+                      {activeEnquiry.projectInfo.technologiesUsed}
                     </p>
-                    <p>
-                      <strong>Delivery Date:</strong>{" "}
+                    <p className="tabular">
+                      <strong className="text-[#1f1b16]">Delivery date:</strong>{" "}
                       {formatDate(activeEnquiry.projectInfo.requiredDeliveryDate)}
                     </p>
                   </CardContent>
@@ -452,24 +446,22 @@ export function AdminEnquiriesPage() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm">
-                      Uploaded Templates & Files ({activeEnquiry.files.length})
+                      Uploaded templates &amp; files ({activeEnquiry.files.length})
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {activeEnquiry.files.length === 0 ? (
-                      <p className="text-xs text-slate-500">No files uploaded.</p>
+                      <p className="text-xs text-[#7b7266]">No files uploaded.</p>
                     ) : (
                       activeEnquiry.files.map((f) => (
                         <div
                           key={f.fileId}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 text-xs"
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#1f1b16]/10 bg-[#ffffff] p-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-medium text-slate-900">
-                              {f.originalName}
-                            </p>
-                            <p className="text-slate-500">
-                              {f.category.replace(/_/g, " ")} • {formatBytes(f.size)}
+                            <p className="truncate font-medium text-[#1f1b16]">{f.originalName}</p>
+                            <p className="text-[#7b7266] tabular">
+                              {f.category.replace(/_/g, " ")} — {formatBytes(f.size)}
                             </p>
                           </div>
                           <Button
@@ -483,16 +475,16 @@ export function AdminEnquiriesPage() {
                               )
                             }
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            <DownloadSimple size={14} />
                           </Button>
                         </div>
                       ))
                     )}
 
-                    <div className="pt-2 border-t border-slate-100">
-                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-cyan-400 bg-cyan-50/50 px-3 py-2 text-xs font-semibold text-cyan-900 hover:bg-cyan-50">
-                        <FileUp className="h-4 w-4" />
-                        Upload Deliverable for Student
+                    <div className="pt-2 border-t border-[#1f1b16]/10">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#8f6214]/40 bg-[#efe9df]/50 px-3 py-2 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]">
+                        <FileArrowUp size={16} className="text-[#8f6214]" />
+                        <span>Upload deliverable for student</span>
                         <input
                           type="file"
                           multiple
@@ -509,15 +501,17 @@ export function AdminEnquiriesPage() {
                 </Card>
               </div>
 
-              {/* Admin Update Form */}
-              <form onSubmit={handleSaveChanges} className="space-y-4 border-t pt-4">
+              <form
+                onSubmit={handleSaveChanges}
+                className="space-y-4 border-t border-[#1f1b16]/10 pt-4"
+              >
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label>Enquiry Status</Label>
+                    <Label>Enquiry status</Label>
                     <select
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value as EnquiryStatus)}
-                      className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                      className="flex h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-[#ffffff] px-3 text-sm"
                     >
                       {ALL_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -527,7 +521,7 @@ export function AdminEnquiriesPage() {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Custom Quote (₹)</Label>
+                    <Label>Custom quote (₹)</Label>
                     <Input
                       type="number"
                       min={0}
@@ -537,7 +531,7 @@ export function AdminEnquiriesPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Final Agreed Quote (₹)</Label>
+                    <Label>Final agreed quote (₹)</Label>
                     <Input
                       type="number"
                       min={0}
@@ -550,29 +544,29 @@ export function AdminEnquiriesPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label>Internal Admin Notes (Private)</Label>
+                    <Label>Internal admin notes (private)</Label>
                     <Textarea
                       value={adminNotes}
                       onChange={(e) => setAdminNotes(e.target.value)}
-                      placeholder="Call notes, template complexity, internal deadline..."
+                      placeholder="Call notes, template complexity, internal deadline"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Send Response to Student Dashboard</Label>
+                    <Label>Send response to student dashboard</Label>
                     <Textarea
                       value={adminResponse}
                       onChange={(e) => setAdminResponse(e.target.value)}
-                      placeholder="Message visible to the student in their dashboard..."
+                      placeholder="Message visible to the student in their dashboard"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Quotation Notes</Label>
+                  <Label>Quotation notes</Label>
                   <Input
                     value={quoteNotes}
                     onChange={(e) => setQuoteNotes(e.target.value)}
-                    placeholder="Includes 25 slides + 4 custom UML diagrams"
+                    placeholder="Includes 25 slides and 4 UML diagrams"
                   />
                 </div>
 
@@ -581,7 +575,7 @@ export function AdminEnquiriesPage() {
                     Close
                   </Button>
                   <Button type="submit" variant="navy" disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                    {updateMutation.isPending ? "Saving" : "Save changes"}
                   </Button>
                 </div>
               </form>
@@ -599,15 +593,16 @@ export function AdminEnquiriesPage() {
       <Dialog open={confirmCancelOpen} onOpenChange={setConfirmCancelOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Confirm Enquiry Cancellation</DialogTitle>
+            <DialogTitle>Confirm enquiry cancellation</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-slate-600">
-            Are you sure you want to mark <strong>{activeEnquiry?.enquiryId}</strong> as{" "}
-            <strong>Cancelled</strong>? This updates the student&apos;s dashboard status.
+          <p className="text-sm text-[#5e554a]">
+            Are you sure you want to mark{" "}
+            <strong className="font-mono text-[#1f1b16]">{activeEnquiry?.enquiryId}</strong> as
+            Cancelled? This updates the student dashboard status.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirmCancelOpen(false)}>
-              Keep Active
+              Keep active
             </Button>
             <Button
               variant="destructive"
@@ -616,7 +611,7 @@ export function AdminEnquiriesPage() {
                 commitSaveChanges();
               }}
             >
-              Yes, Mark Cancelled
+              Mark cancelled
             </Button>
           </div>
         </DialogContent>

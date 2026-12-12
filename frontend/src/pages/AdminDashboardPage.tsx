@@ -1,17 +1,7 @@
+import { SlidersHorizontal } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  FolderKanban,
-  Inbox,
-  PhoneCall,
-  SlidersHorizontal,
-  Sparkles,
-} from "lucide-react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
@@ -47,102 +37,99 @@ export function AdminDashboardPage() {
   const recent = (Array.isArray(enquiriesData) ? enquiriesData : []).slice(0, 6);
 
   const metricCards = [
-    { label: "Total Enquiries", value: analytics?.totalEnquiries ?? 0, icon: Inbox },
-    { label: "New Enquiries", value: analytics?.newEnquiries ?? 0, icon: Sparkles },
+    { label: "Total enquiries", value: analytics?.totalEnquiries ?? 0, sub: "All submissions" },
+    { label: "New enquiries", value: analytics?.newEnquiries ?? 0, sub: "Submitted status" },
     {
-      label: "Confirmed Enquiries",
+      label: "Confirmed enquiries",
       value: analytics?.confirmedEnquiries ?? 0,
-      icon: CheckCircle2,
-    },
-    { label: "Pending Confirmations", value: analytics?.pendingConfirmations ?? 0, icon: Clock },
-    { label: "Contacted Students", value: analytics?.contactedStudents ?? 0, icon: PhoneCall },
-    { label: "Active Projects", value: analytics?.activeProjects ?? 0, icon: FolderKanban },
-    {
-      label: "Completed Projects",
-      value: analytics?.completedProjects ?? 0,
-      icon: CheckCircle2,
+      sub: "Webhook verified",
     },
     {
-      label: "Est. Business Value",
+      label: "Pending confirmations",
+      value: analytics?.pendingConfirmations ?? 0,
+      sub: "Awaiting WhatsApp reply",
+    },
+    {
+      label: "Contacted students",
+      value: analytics?.contactedStudents ?? 0,
+      sub: "Reached by coordinator",
+    },
+    { label: "Active projects", value: analytics?.activeProjects ?? 0, sub: "Review or in work" },
+    { label: "Completed projects", value: analytics?.completedProjects ?? 0, sub: "Delivered" },
+    {
+      label: "Estimated value",
       value: formatInr(analytics?.estimatedBusinessValue ?? 0),
-      icon: DollarSign,
+      sub: "Projected scope total",
     },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#1f1b16]/10 pb-6 sm:flex-row sm:items-end">
         <div>
-          <Badge variant="navy">Administrator Console</Badge>
-          <h1 className="mt-2 text-3xl font-extrabold text-slate-950">Admin Dashboard</h1>
-          <p className="text-sm text-slate-600">
-            Monitor WhatsApp confirmations, manage student enquiries, and configure service
-            pricing.
+          <p className="font-mono text-xs text-[#8f6214]">Administrator console</p>
+          <h1 className="font-display heading-2 mt-1 text-[#1f1b16]">Operations overview</h1>
+          <p className="text-sm text-[#5e554a]">
+            Monitor WhatsApp confirmations, manage student enquiries, and configure pricing.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Button asChild variant="outline">
             <Link to="/admin/pricing">
-              <SlidersHorizontal className="h-4 w-4" />
-              Pricing Management
+              <SlidersHorizontal size={16} />
+              <span>Pricing management</span>
             </Link>
           </Button>
           <Button asChild variant="navy">
-            <Link to="/admin/enquiries">Manage All Enquiries</Link>
+            <Link to="/admin/enquiries">Manage all enquiries</Link>
           </Button>
         </div>
       </div>
 
-      {/* 8 Analytics Cards */}
+      {/* 8 Numbers-Only Metric Tiles */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metricCards.map((card) => (
-          <Card key={card.label} className={loadingStats ? "animate-pulse" : ""}>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {card.label}
-                </p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-950">{card.value}</p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-950/5 text-blue-950">
-                <card.icon className="h-5 w-5" />
-              </div>
+          <Card key={card.label} className={loadingStats ? "opacity-60" : ""}>
+            <CardContent className="p-5 space-y-1.5">
+              <p className="text-xs font-medium text-[#5e554a]">{card.label}</p>
+              <p className="font-mono text-2xl font-medium text-[#1f1b16] tabular">{card.value}</p>
+              <p className="text-xs text-[#7b7266]">{card.sub}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* Recent Enquiries */}
+      {/* Recent Enquiries Ledger */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100">
-          <CardTitle>Recent Enquiries</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-[#1f1b16]/10">
+          <CardTitle>Recent enquiries</CardTitle>
           <Button asChild variant="ghost" size="sm">
-            <Link to="/admin/enquiries">View all →</Link>
+            <Link to="/admin/enquiries">View all</Link>
           </Button>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="border-b border-[#1f1b16]/10 bg-[#efe9df]/50 text-xs font-medium text-[#5e554a]">
               <tr>
-                <th className="px-5 py-3">Enquiry ID</th>
-                <th className="px-5 py-3">Student</th>
-                <th className="px-5 py-3">Project</th>
-                <th className="px-5 py-3">Estimate</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Date</th>
+                <th className="px-5 py-3 font-medium">Enquiry ID</th>
+                <th className="px-5 py-3 font-medium">Student</th>
+                <th className="px-5 py-3 font-medium">Project</th>
+                <th className="px-5 py-3 font-medium">Estimate</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 font-medium">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1f1b16]/10">
               {recent.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-8 text-center text-[#7b7266]">
                     No enquiries submitted yet.
                   </td>
                 </tr>
               ) : (
                 recent.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5 font-mono font-bold text-blue-950">
+                  <tr key={item._id} className="hover:bg-[#efe9df]/30">
+                    <td className="px-5 py-3.5 font-mono font-medium text-[#8f6214] tabular">
                       <Link
                         to={`/admin/enquiries?open=${item.enquiryId}`}
                         className="hover:underline"
@@ -151,17 +138,15 @@ export function AdminDashboardPage() {
                       </Link>
                     </td>
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-slate-900">
-                        {item.personalInfo.studentName}
-                      </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-medium text-[#1f1b16]">{item.personalInfo.studentName}</p>
+                      <p className="font-mono text-xs text-[#7b7266] tabular">
                         {item.personalInfo.whatsappNumber}
                       </p>
                     </td>
-                    <td className="px-5 py-3.5 max-w-xs truncate text-slate-700">
+                    <td className="px-5 py-3.5 max-w-xs truncate text-[#5e554a]">
                       {item.projectInfo.projectTitle}
                     </td>
-                    <td className="px-5 py-3.5 font-bold text-slate-900">
+                    <td className="px-5 py-3.5 font-mono font-medium text-[#1f1b16] tabular">
                       {formatInr(
                         item.pricing.finalQuote ??
                           item.pricing.customQuote ??
@@ -171,7 +156,7 @@ export function AdminDashboardPage() {
                     <td className="px-5 py-3.5">
                       <StatusBadge status={item.status} />
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#7b7266] tabular">
                       {formatDate(item.createdAt)}
                     </td>
                   </tr>

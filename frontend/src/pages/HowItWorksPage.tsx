@@ -1,20 +1,18 @@
-import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
+import { ArrowRight, CheckCircle, WhatsappLogo } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const steps = [
   "Visit CampusCraft and explore available documentation services and starting prices.",
-  "Select one or more services (PPTs, Project/Internship Reports, Synopsis, Abstract, UML Diagrams, or Packages).",
+  "Select one or more services (PPTs, Project/Internship Reports, Synopsis, Abstract, UML Diagrams, or Project Building).",
   "Complete the multi-step submission form and upload your college templates, drafts, or source code ZIP.",
   "Review your dynamically calculated estimated service price (no online payment gateway).",
-  "Submit your enquiry—CampusCraft generates a unique Enquiry ID (e.g. CC-2026-001) and secures your files.",
+  "Submit your enquiry so CampusCraft generates a unique Enquiry ID (such as CC-2026-001) and stores your files privately.",
   "Receive an automated WhatsApp confirmation message with your Enquiry ID, services, and estimate.",
   "Confirm your enquiry via WhatsApp. Only a verified WhatsApp webhook confirmation marks it Confirmed.",
   "Once confirmed, our administrator immediately receives a complete WhatsApp alert.",
-  "Our coordinator personally contacts you on WhatsApp/call to discuss requirements and finalize pricing.",
+  "Our coordinator personally contacts you on WhatsApp or phone to discuss requirements and finalize pricing.",
   "Track progress from your Student Dashboard and download deliverables once completed.",
 ];
 
@@ -28,50 +26,47 @@ export function HowItWorksPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
-      <div className="space-y-3">
-        <Badge variant="cyan">End-to-End Business Workflow</Badge>
-        <h1 className="text-4xl font-extrabold text-slate-950">How CampusCraft Works</h1>
-        <p className="text-slate-600 max-w-2xl">
+      <div className="space-y-2 border-b border-[#1f1b16]/10 pb-8">
+        <p className="font-mono text-xs text-[#8f6214] tabular">03 · End-to-end workflow</p>
+        <h1 className="font-display heading-2 text-[#1f1b16]">How CampusCraft works</h1>
+        <p className="body-3 text-[#5e554a] max-w-2xl">
           Every enquiry follows a clear 10-step workflow powered by Meta WhatsApp Business Cloud
           API confirmations and personal coordinator review.
         </p>
       </div>
 
-      <div className="grid gap-4">
+      <div className="overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] divide-y divide-[#1f1b16]/10">
         {steps.map((text, index) => (
-          <Card key={text}>
-            <CardContent className="flex items-start gap-4 p-5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-sm font-bold text-cyan-400">
-                {index + 1}
-              </div>
-              <p className="pt-1 text-sm sm:text-base text-slate-700 leading-relaxed">{text}</p>
-            </CardContent>
-          </Card>
+          <div key={text} className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <span className="font-mono text-xs font-medium text-[#8f6214] tabular pt-1 w-6 shrink-0">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <p className="body-6 text-[#1f1b16]">{text}</p>
+          </div>
         ))}
       </div>
 
-      <Card className="border-emerald-200 bg-emerald-50/40">
-        <CardContent className="p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <p className="flex items-center gap-2 font-bold text-emerald-950">
-              <MessageCircle className="h-5 w-5 text-emerald-600" />
-              Verified WhatsApp Confirmation Guarantee
-            </p>
-            <p className="text-sm text-emerald-900/80">
-              We never mark an enquiry confirmed just because a link was opened. Status transitions
-              only when WhatsApp delivers your confirmation reply to our webhook.
-            </p>
-          </div>
-          <Button asChild variant="navy" className="shrink-0">
-            <Link to="/submit">
-              Start Now <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="rounded-2xl border border-[#15803d]/20 bg-[#fdfbf7] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <p className="flex items-center gap-2 font-medium text-[#1f1b16]">
+            <WhatsappLogo size={18} className="text-[#15803d]" />
+            <span>Verified WhatsApp confirmation guarantee</span>
+          </p>
+          <p className="body-6 text-[#5e554a]">
+            We never mark an enquiry confirmed just because a link was opened. Status transitions
+            only when WhatsApp delivers your confirmation reply to our webhook.
+          </p>
+        </div>
+        <Button asChild variant="navy" className="shrink-0">
+          <Link to="/submit">
+            <span>Start submission</span>
+            <ArrowRight size={16} />
+          </Link>
+        </Button>
+      </div>
 
-      <div className="flex items-center gap-2 text-xs text-slate-500">
-        <CheckCircle2 className="h-4 w-4 text-cyan-600" />
+      <div className="flex items-center gap-2 text-xs text-[#7b7266]">
+        <CheckCircle size={16} className="text-[#8f6214]" />
         <span>MVP policy: No online payment gateway is integrated on this platform.</span>
       </div>
     </div>

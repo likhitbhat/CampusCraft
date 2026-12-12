@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,13 +48,14 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 animate-cc-fade-up">
-      <Card className="shadow-lg border-slate-200/90">
+    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Student Registration</CardTitle>
+          <p className="font-mono text-xs text-[#8f6214]">Student onboarding</p>
+          <CardTitle className="font-display text-2xl">Student registration</CardTitle>
           <CardDescription>
-            Create your CampusCraft student account to submit project enquiries and track
-            WhatsApp confirmations.
+            Create your CampusCraft student account to submit project enquiries and track WhatsApp
+            confirmations.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -66,7 +67,7 @@ export function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-name">Full Name</Label>
+                <Label htmlFor="reg-name">Full name</Label>
                 <Input
                   id="reg-name"
                   autoComplete="name"
@@ -77,7 +78,7 @@ export function RegisterPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-wa">WhatsApp Number (with country code)</Label>
+                <Label htmlFor="reg-wa">WhatsApp number (with country code)</Label>
                 <Input
                   id="reg-wa"
                   type="tel"
@@ -92,7 +93,7 @@ export function RegisterPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-email">Email Address</Label>
+                <Label htmlFor="reg-email">Email address</Label>
                 <Input
                   id="reg-email"
                   type="email"
@@ -121,13 +122,9 @@ export function RegisterPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7b7266] hover:text-[#1f1b16] cursor-pointer"
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
+                    {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
@@ -135,7 +132,7 @@ export function RegisterPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-college">College Name</Label>
+                <Label htmlFor="reg-college">College name</Label>
                 <Input
                   id="reg-college"
                   required
@@ -179,31 +176,31 @@ export function RegisterPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 text-xs text-[#5e554a]">
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.consentAccepted}
                   onChange={(e) => setForm({ ...form, consentAccepted: e.target.checked })}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600"
+                  className="mt-0.5 h-4 w-4 rounded border-[#1f1b16]/25 accent-[#8f6214]"
                 />
                 <span>
-                  <strong>Privacy & Consent Notice:</strong> I consent to CampusCraft storing my
-                  academic profile, WhatsApp number, and uploaded project documents privately to
-                  send enquiry confirmation messages via WhatsApp and coordinate documentation
-                  work. No payment data is collected.
+                  Privacy &amp; consent notice: I consent to CampusCraft storing my academic
+                  profile, WhatsApp number, and uploaded project documents privately to send
+                  enquiry confirmation messages via WhatsApp and coordinate documentation work. No
+                  payment data is collected.
                 </span>
               </label>
             </div>
 
             <Button type="submit" variant="navy" className="w-full" size="lg" disabled={loading}>
-              {loading ? "Creating Account..." : "Create Student Account"}
+              {loading ? "Creating account" : "Create student account"}
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-600">
+          <p className="mt-5 text-center text-sm text-[#5e554a]">
             Already registered?{" "}
-            <Link to="/login" className="font-semibold text-cyan-700 hover:underline">
+            <Link to="/login" className="font-medium text-[#8f6214] hover:underline">
               Sign in here
             </Link>
           </p>

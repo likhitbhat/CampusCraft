@@ -1,6 +1,6 @@
 import React, { useState } from "react";
+import { ArrowLeft, FloppyDisk, Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Save } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -105,16 +105,16 @@ export function AdminPricingPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
-      <div>
+      <div className="border-b border-[#1f1b16]/10 pb-6">
         <Link
           to="/admin"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm text-[#5e554a] hover:text-[#1f1b16]"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Admin Dashboard
+          <ArrowLeft size={16} />
+          <span>Admin dashboard</span>
         </Link>
-        <h1 className="mt-1 text-3xl font-extrabold text-slate-950">Pricing Management</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="font-display heading-2 mt-1 text-[#1f1b16]">Pricing management</h1>
+        <p className="text-sm text-[#5e554a]">
           Edit starting prices, delivery timelines, and active status for CampusCraft services.
         </p>
       </div>
@@ -123,7 +123,7 @@ export function AdminPricingPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Existing Services & Starting Prices</CardTitle>
+          <CardTitle>Existing services &amp; starting prices</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {isLoading ? (
@@ -142,19 +142,17 @@ export function AdminPricingPage() {
               return (
                 <div
                   key={svc._id}
-                  className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-12 sm:items-center"
+                  className="grid gap-4 rounded-xl border border-[#1f1b16]/10 bg-[#ffffff] p-4 sm:grid-cols-12 sm:items-center"
                 >
                   <div className="sm:col-span-5 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900">{svc.name}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-[#1f1b16]">{svc.name}</span>
                       <Badge variant={activeVal ? "emerald" : "default"}>
                         {activeVal ? "Active" : "Hidden"}
                       </Badge>
-                      {svc.isCustomPrice && (
-                        <Badge variant="cyan">Custom / Project-Based</Badge>
-                      )}
+                      {svc.isCustomPrice && <Badge variant="brass">Custom / project</Badge>}
                     </div>
-                    <p className="text-xs text-slate-500">{svc.description}</p>
+                    <p className="text-xs text-[#5e554a]">{svc.description}</p>
                   </div>
 
                   <div className="sm:col-span-2 space-y-1">
@@ -212,8 +210,10 @@ export function AdminPricingPage() {
                         })
                       }
                     >
-                      <Save className="h-3.5 w-3.5" />
-                      Save ({svc.isCustomPrice ? "Custom" : formatInr(priceVal)})
+                      <FloppyDisk size={14} />
+                      <span className="tabular">
+                        Save ({svc.isCustomPrice ? "Custom" : formatInr(priceVal)})
+                      </span>
                     </Button>
                   </div>
                 </div>
@@ -227,20 +227,20 @@ export function AdminPricingPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Plus className="h-5 w-5 text-cyan-600" />
-            Add New Service
+            <Plus size={18} className="text-[#8f6214]" />
+            <span>Add new service</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-4">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label>Service Name</Label>
+                <Label>Service name</Label>
                 <Input
                   required
                   value={newService.name}
                   onChange={(e) => setNewService({ ...newService, name: e.target.value })}
-                  placeholder="IEEE Research Paper Formatting"
+                  placeholder="IEEE research paper formatting"
                 />
               </div>
               <div className="space-y-1.5">
@@ -253,18 +253,18 @@ export function AdminPricingPage() {
                       category: e.target.value as ServiceCategory,
                     })
                   }
-                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  className="flex h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-[#ffffff] px-3 text-sm"
                 >
                   <option value="presentation">Presentation</option>
                   <option value="report">Report</option>
                   <option value="planning">Planning</option>
                   <option value="diagram">Diagram</option>
-                  <option value="development">Project Building</option>
+                  <option value="development">Project building</option>
                   <option value="package">Package</option>
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label>Starting Price (₹)</Label>
+                <Label>Starting price (₹)</Label>
                 <Input
                   type="number"
                   min={0}
@@ -286,11 +286,11 @@ export function AdminPricingPage() {
                   onChange={(e) =>
                     setNewService({ ...newService, description: e.target.value })
                   }
-                  placeholder="Describe deliverables included in this service..."
+                  placeholder="Describe deliverables included in this service"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Typical Delivery</Label>
+                <Label>Typical delivery</Label>
                 <Input
                   required
                   value={newService.deliveryDays}
@@ -302,7 +302,7 @@ export function AdminPricingPage() {
             </div>
 
             <Button type="submit" variant="navy" disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Adding..." : "Add Service"}
+              {createMutation.isPending ? "Adding" : "Add service"}
             </Button>
           </form>
         </CardContent>
@@ -314,11 +314,11 @@ export function AdminPricingPage() {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Disable Service?</DialogTitle>
+            <DialogTitle>Disable service</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#5e554a]">
             Are you sure you want to hide <strong>{pendingToggle?.name}</strong> from students?
-            Existing enquiries referencing it will remain unaffected.
+            Existing enquiries referencing it remain unaffected.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="outline" onClick={() => setPendingToggle(null)}>
@@ -336,7 +336,7 @@ export function AdminPricingPage() {
                 setPendingToggle(null);
               }}
             >
-              Disable Service
+              Disable service
             </Button>
           </div>
         </DialogContent>

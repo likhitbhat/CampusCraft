@@ -1,12 +1,5 @@
+import { Download, FilePlus, WhatsappLogo } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  CheckCircle2,
-  Clock,
-  Download,
-  FilePlus2,
-  MessageCircle,
-  Search,
-} from "lucide-react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Badge } from "@/components/ui/badge";
@@ -46,43 +39,37 @@ export function StudentDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#1f1b16]/10 pb-6 sm:flex-row sm:items-end">
         <div>
-          <Badge variant="cyan">Student Dashboard</Badge>
-          <h1 className="mt-2 text-3xl font-extrabold text-slate-950">
-            Welcome back, {user?.name}
-          </h1>
-          <p className="text-sm text-slate-600">
-            {user?.collegeName} • {user?.department}
+          <p className="font-mono text-xs text-[#8f6214]">Student workspace</p>
+          <h1 className="font-display heading-2 mt-1 text-[#1f1b16]">Student enquiries</h1>
+          <p className="text-sm text-[#5e554a]">
+            {user?.name} — {user?.collegeName}, {user?.department}
           </p>
         </div>
         <Button asChild variant="navy" size="lg">
           <Link to="/submit">
-            <FilePlus2 className="h-4 w-4" />
-            Submit Another Enquiry
+            <FilePlus size={16} />
+            <span>Submit another enquiry</span>
           </Link>
         </Button>
       </div>
 
-      {/* Summary Stats */}
+      {/* Summary Stats — compact numbers-only cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Enquiries", value: enquiries.length, icon: Search },
-          { label: "Awaiting WhatsApp", value: pendingWaCount, icon: Clock },
-          { label: "Confirmed Enquiries", value: confirmedCount, icon: CheckCircle2 },
-          { label: "Completed Projects", value: completedCount, icon: Download },
+          { label: "Total enquiries", value: enquiries.length, sub: "All submissions" },
+          { label: "Awaiting WhatsApp", value: pendingWaCount, sub: "Needs confirmation reply" },
+          { label: "Confirmed enquiries", value: confirmedCount, sub: "Verified by webhook" },
+          { label: "Completed projects", value: completedCount, sub: "Delivered files ready" },
         ].map((stat) => (
           <Card key={stat.label}>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {stat.label}
-                </p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-950">{stat.value}</p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-blue-950">
-                <stat.icon className="h-5 w-5" />
-              </div>
+            <CardContent className="p-5 space-y-1.5">
+              <p className="text-xs font-medium text-[#5e554a]">{stat.label}</p>
+              <p className="font-mono text-3xl font-medium text-[#1f1b16] tabular">
+                {stat.value}
+              </p>
+              <p className="text-xs text-[#7b7266]">{stat.sub}</p>
             </CardContent>
           </Card>
         ))}
@@ -90,8 +77,8 @@ export function StudentDashboardPage() {
 
       {/* Enquiries List */}
       <Card>
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle>Your Submitted Enquiries</CardTitle>
+        <CardHeader className="border-b border-[#1f1b16]/10">
+          <CardTitle>Submitted enquiries</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
@@ -101,29 +88,31 @@ export function StudentDashboardPage() {
             </div>
           ) : enquiries.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <p className="text-slate-600">You have not submitted any project enquiries yet.</p>
-              <Button asChild variant="accent">
-                <Link to="/submit">Submit Your First Project</Link>
+              <p className="text-sm text-[#5e554a]">
+                You have not submitted any project enquiries yet.
+              </p>
+              <Button asChild variant="navy">
+                <Link to="/submit">Submit your first project</Link>
               </Button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#1f1b16]/10">
               {enquiries.map((enq) => (
                 <div
                   key={enq._id}
-                  className="flex flex-col gap-4 p-6 transition hover:bg-slate-50/70 lg:flex-row lg:items-center lg:justify-between"
+                  className="flex flex-col gap-4 p-6 transition-colors duration-150 hover:bg-[#efe9df]/30 lg:flex-row lg:items-center lg:justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-sm font-bold text-blue-950">
+                      <span className="font-mono text-sm font-medium text-[#1f1b16] tabular">
                         {enq.enquiryId}
                       </span>
                       <StatusBadge status={enq.status} />
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-[#7b7266] tabular">
                         Submitted {formatDate(enq.createdAt)}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900">
+                    <h3 className="text-lg font-medium text-[#1f1b16]">
                       {enq.projectInfo.projectTitle}
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
@@ -134,17 +123,19 @@ export function StudentDashboardPage() {
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 pt-1">
-                      <span className="flex items-center gap-1">
-                        <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                        WhatsApp:{" "}
-                        {enq.whatsapp.confirmedAt
-                          ? "Verified Confirmed"
-                          : "Awaiting Verified Confirmation"}
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#5e554a] pt-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <WhatsappLogo size={14} className="text-[#15803d]" />
+                        <span>
+                          WhatsApp:{" "}
+                          {enq.whatsapp.confirmedAt
+                            ? "Verified confirmed"
+                            : "Awaiting verified reply"}
+                        </span>
                       </span>
                       {enq.adminResponses.length > 0 && (
-                        <span className="font-medium text-cyan-700">
-                          {enq.adminResponses.length} admin response
+                        <span className="font-medium text-[#8f6214] tabular">
+                          {enq.adminResponses.length} coordinator response
                           {enq.adminResponses.length > 1 ? "s" : ""}
                         </span>
                       )}
@@ -165,8 +156,8 @@ export function StudentDashboardPage() {
                               )
                             }
                           >
-                            <Download className="h-3.5 w-3.5" />
-                            {df.originalName}
+                            <Download size={14} />
+                            <span>{df.originalName}</span>
                           </Button>
                         ))}
                       </div>
@@ -175,12 +166,12 @@ export function StudentDashboardPage() {
 
                   <div className="flex flex-row items-center justify-between gap-4 lg:flex-col lg:items-end">
                     <div className="text-right">
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#7b7266]">
                         {enq.pricing.finalQuote ?? enq.pricing.customQuote
-                          ? "Quoted Price"
-                          : "Estimated Price"}
+                          ? "Quoted price"
+                          : "Estimated price"}
                       </p>
-                      <p className="text-xl font-extrabold text-blue-950">
+                      <p className="font-mono text-xl font-medium text-[#1f1b16] tabular">
                         {formatInr(
                           enq.pricing.finalQuote ??
                             enq.pricing.customQuote ??
@@ -189,7 +180,7 @@ export function StudentDashboardPage() {
                       </p>
                     </div>
                     <Button asChild variant="outline" size="sm">
-                      <Link to={`/enquiries/${enq.enquiryId}`}>View Details</Link>
+                      <Link to={`/enquiries/${enq.enquiryId}`}>View details</Link>
                     </Button>
                   </div>
                 </div>

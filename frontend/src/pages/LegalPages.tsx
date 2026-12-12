@@ -15,14 +15,14 @@ export function PrivacyPolicyPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
       <Link
         to="/"
-        className="inline-flex items-center gap-2 title-4 text-slate-600 hover:text-slate-950"
+        className="inline-flex items-center gap-2 title-4 text-[#5e554a] hover:text-[#1f1b16]"
       >
         <ArrowLeft size={16} />
-        Back to home
+        <span>Back to home</span>
       </Link>
-      <h1 className="heading-3 text-slate-950">Privacy policy</h1>
+      <h1 className="font-display heading-2 text-[#1f1b16]">Privacy policy</h1>
       <Card>
-        <CardContent className="p-6 space-y-4 body-6 text-slate-700">
+        <CardContent className="p-6 space-y-4 body-6 text-[#5e554a]">
           <p>
             CampusCraft collects your name, WhatsApp number, academic details, project
             descriptions, and uploaded templates solely to prepare your requested academic
@@ -55,14 +55,14 @@ export function TermsPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
       <Link
         to="/"
-        className="inline-flex items-center gap-2 title-4 text-slate-600 hover:text-slate-950"
+        className="inline-flex items-center gap-2 title-4 text-[#5e554a] hover:text-[#1f1b16]"
       >
         <ArrowLeft size={16} />
-        Back to home
+        <span>Back to home</span>
       </Link>
-      <h1 className="heading-3 text-slate-950">Terms of service</h1>
+      <h1 className="font-display heading-2 text-[#1f1b16]">Terms of service</h1>
       <Card>
-        <CardContent className="p-6 space-y-4 body-6 text-slate-700">
+        <CardContent className="p-6 space-y-4 body-6 text-[#5e554a]">
           <p>
             Prices displayed on CampusCraft are starting estimates only. Final scope, delivery
             timeline, and pricing are confirmed personally by our coordinator after reviewing your

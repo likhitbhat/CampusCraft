@@ -3,17 +3,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors",
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-normal font-mono tabular transition-colors",
   {
     variants: {
       variant: {
-        default: "bg-slate-100 text-slate-800 border border-slate-200",
-        navy: "bg-blue-950 text-white",
-        cyan: "bg-cyan-50 text-cyan-800 border border-cyan-200",
-        amber: "bg-amber-50 text-amber-800 border border-amber-200",
-        emerald: "bg-emerald-50 text-emerald-800 border border-emerald-200",
-        indigo: "bg-indigo-50 text-indigo-800 border border-indigo-200",
-        red: "bg-red-50 text-red-700 border border-red-200",
+        default: "bg-[#efe9df] text-[#5e554a] border border-[#1f1b16]/10",
+        navy: "bg-[#161923] text-[#f4efe6] border border-[#f4efe6]/10",
+        brass: "bg-[#d9aa5b]/15 text-[#7a5210] border border-[#8f6214]/20",
+        cyan: "bg-[#efe9df] text-[#1f1b16] border border-[#1f1b16]/12",
+        amber: "bg-[#fef3c7]/70 text-[#854d0e] border border-[#a16207]/20",
+        emerald: "bg-[#dcfce7]/70 text-[#166534] border border-[#15803d]/20",
+        indigo: "bg-[#efe9df] text-[#1f1b16] border border-[#1f1b16]/15",
+        red: "bg-[#fee2e2]/70 text-[#991b1b] border border-[#b91c1c]/20",
       },
     },
     defaultVariants: {

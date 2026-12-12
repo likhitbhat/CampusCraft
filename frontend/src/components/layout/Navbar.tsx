@@ -27,20 +27,21 @@ export function Navbar() {
 
   return (
     <>
-      {/* Floating compact navigation bar (B7) */}
-      <header className="fixed top-4 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none">
-        <div className="pointer-events-auto flex w-full max-w-5xl items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/85 p-2 shadow-sm backdrop-blur-md">
+      <header className="sticky top-0 z-40 h-16 border-b border-[#f4efe6]/10 bg-[#161923]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+            className="flex items-center gap-2.5 rounded-lg py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b]"
           >
             <img
               src="/logo.png"
-              alt="CampusCraft logo"
-              className="h-8 w-8 rounded-lg object-cover"
+              alt="CampusCraft mark"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-md object-cover"
             />
-            <span className="title-2 font-semibold tracking-tight text-slate-950">
-              Campus<span className="text-cyan-700">Craft</span>
+            <span className="text-[17px] font-medium tracking-[-0.01em] text-[#f4efe6]">
+              CampusCraft
             </span>
           </Link>
 
@@ -52,10 +53,10 @@ export function Navbar() {
                 end={item.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-lg px-3 py-2 title-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600",
+                    "rounded-lg px-3 py-1.5 text-sm transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b]",
                     isActive
-                      ? "bg-slate-100 text-slate-950 font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                      ? "bg-[#252a38] text-[#f4efe6] font-medium"
+                      : "text-[#b3b6c2] hover:text-[#f4efe6]"
                   )
                 }
               >
@@ -64,54 +65,48 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-3 md:flex">
             {user ? (
               <>
-                {user.role === "admin" ? (
-                  <Button asChild variant="navy" size="sm">
-                    <Link to="/admin">
-                      <ShieldCheck size={16} weight="bold" />
-                      Admin panel
-                    </Link>
+                <Link
+                  to={user.role === "admin" ? "/admin" : "/dashboard"}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-[#b3b6c2] transition-colors duration-150 hover:text-[#f4efe6]"
+                >
+                  {user.role === "admin" ? <ShieldCheck size={16} /> : <Layout size={16} />}
+                  <span>{user.role === "admin" ? "Admin console" : "Dashboard"}</span>
+                </Link>
+                {user.role === "student" && (
+                  <Button asChild variant="accent" size="sm">
+                    <Link to="/submit">Submit project</Link>
                   </Button>
-                ) : (
-                  <>
-                    <Button asChild variant="outline" size="sm">
-                      <Link to="/dashboard">
-                        <Layout size={16} />
-                        Dashboard
-                      </Link>
-                    </Button>
-                    <Button asChild variant="navy" size="sm">
-                      <Link to="/submit">Submit project</Link>
-                    </Button>
-                  </>
                 )}
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={handleLogout}
                   aria-label="Sign out"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#b3b6c2] transition-colors duration-150 hover:bg-[#252a38] hover:text-[#f4efe6] cursor-pointer"
                 >
                   <SignOut size={16} />
-                </Button>
+                </button>
               </>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/login">Login</Link>
-                </Button>
-                <Button asChild variant="navy" size="sm">
+                <Link
+                  to="/login"
+                  className="rounded-lg px-2.5 py-1.5 text-sm text-[#b3b6c2] transition-colors duration-150 hover:text-[#f4efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b]"
+                >
+                  Login
+                </Link>
+                <Button asChild variant="accent" size="sm">
                   <Link to="/submit">Submit project</Link>
                 </Button>
               </>
             )}
           </div>
 
-          {/* Animated menu toggle (B7) */}
           <button
             type="button"
-            className="relative flex h-10 w-10 items-center justify-center rounded-lg text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 md:hidden cursor-pointer"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#f4efe6] transition-colors duration-150 hover:bg-[#252a38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b] md:hidden cursor-pointer"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
@@ -119,19 +114,19 @@ export function Navbar() {
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             <span
               className={cn(
-                "absolute h-0.5 w-5 rounded-full bg-slate-900 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "absolute h-0.5 w-5 bg-[#f4efe6] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 open ? "rotate-45 translate-y-0" : "-translate-y-1.5"
               )}
             />
             <span
               className={cn(
-                "absolute h-0.5 w-5 rounded-full bg-slate-900 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "absolute h-0.5 w-5 bg-[#f4efe6] transition-opacity duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 open ? "opacity-0" : "opacity-100"
               )}
             />
             <span
               className={cn(
-                "absolute h-0.5 w-5 rounded-full bg-slate-900 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "absolute h-0.5 w-5 bg-[#f4efe6] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 open ? "-rotate-45 translate-y-0" : "translate-y-1.5"
               )}
             />
@@ -139,28 +134,27 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Full-height mobile menu panel with staggered link entrance (B7) */}
       {open && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 z-30 flex flex-col justify-between bg-slate-50/95 px-6 pt-24 pb-8 backdrop-blur-xl md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-30 flex flex-col justify-between bg-[#161923] px-6 py-6 md:hidden"
         >
-          <nav className="flex flex-col gap-2">
+          <nav className="flex flex-col gap-1">
             {navItems.map((item, idx) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === "/"}
                 onClick={() => setOpen(false)}
-                style={{ animationDelay: `${Math.min(idx * 60, 360)}ms` }}
+                style={{ animationDelay: `${Math.min(idx * 45, 240)}ms` }}
                 className={({ isActive }) =>
                   cn(
-                    "animate-cc-menu-link rounded-xl px-4 py-3 heading-5 transition-colors duration-300",
+                    "animate-cc-menu-link rounded-lg px-4 py-3 text-lg transition-colors duration-150",
                     isActive
-                      ? "bg-white border border-slate-200 text-slate-950"
-                      : "text-slate-700 hover:bg-white/70"
+                      ? "bg-[#1c202c] text-[#f4efe6] border border-[#f4efe6]/10"
+                      : "text-[#b3b6c2] hover:bg-[#1c202c]/60 hover:text-[#f4efe6]"
                   )
                 }
               >
@@ -170,35 +164,35 @@ export function Navbar() {
           </nav>
 
           <div
-            style={{ animationDelay: "360ms" }}
-            className="animate-cc-menu-link flex flex-col gap-3 border-t border-slate-200 pt-6"
+            style={{ animationDelay: "220ms" }}
+            className="animate-cc-menu-link flex flex-col gap-3 border-t border-[#f4efe6]/10 pt-6"
           >
             {user ? (
               <>
-                <Button asChild variant="navy" size="lg" onClick={() => setOpen(false)}>
+                <Button asChild variant="accent" size="lg" onClick={() => setOpen(false)}>
                   <Link to={user.role === "admin" ? "/admin" : "/dashboard"}>
                     {user.role === "admin" ? "Admin dashboard" : "Student dashboard"}
                   </Link>
                 </Button>
                 {user.role === "student" && (
-                  <Button asChild variant="outline" size="lg" onClick={() => setOpen(false)}>
+                  <Button asChild variant="dark-outline" size="lg" onClick={() => setOpen(false)}>
                     <Link to="/submit">Submit project</Link>
                   </Button>
                 )}
-                <Button variant="ghost" size="lg" onClick={handleLogout}>
+                <Button variant="dark-ghost" size="lg" onClick={handleLogout}>
                   Sign out
                 </Button>
               </>
             ) : (
               <>
-                <Button asChild variant="navy" size="lg" onClick={() => setOpen(false)}>
+                <Button asChild variant="accent" size="lg" onClick={() => setOpen(false)}>
                   <Link to="/submit">Submit project</Link>
                 </Button>
                 <div className="grid grid-cols-2 gap-3">
-                  <Button asChild variant="outline" size="lg" onClick={() => setOpen(false)}>
+                  <Button asChild variant="dark-outline" size="lg" onClick={() => setOpen(false)}>
                     <Link to="/login">Login</Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" onClick={() => setOpen(false)}>
+                  <Button asChild variant="dark-outline" size="lg" onClick={() => setOpen(false)}>
                     <Link to="/register">Register</Link>
                   </Button>
                 </div>

@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
+import { ArrowRight, Check } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Reveal } from "@/components/ui/motion";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -13,11 +12,11 @@ import { formatServicePrice } from "@/lib/utils";
 import { ServiceCategory, ServiceItem } from "@/types";
 
 const CATEGORIES: Array<{ key: "all" | ServiceCategory; label: string }> = [
-  { key: "all", label: "All Services" },
+  { key: "all", label: "All services" },
   { key: "presentation", label: "Presentations" },
   { key: "report", label: "Reports" },
-  { key: "planning", label: "Abstract & Synopsis" },
-  { key: "development", label: "Project Building" },
+  { key: "planning", label: "Abstract & synopsis" },
+  { key: "development", label: "Project building" },
 ];
 
 export function ServicesPage() {
@@ -54,20 +53,20 @@ export function ServicesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end animate-cc-fade-up">
-        <div className="max-w-2xl space-y-3">
-          <Badge variant="cyan">Academic Services</Badge>
-          <h1 className="text-4xl font-extrabold text-slate-950">
-            Documentation Services Tailored for Engineering & Degree Students
+      <div className="flex flex-col justify-between gap-4 border-b border-[#1f1b16]/10 pb-8 sm:flex-row sm:items-end">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono text-xs text-[#8f6214] tabular">01 · Academic catalog</p>
+          <h1 className="font-display heading-2 text-[#1f1b16]">
+            Documentation services tailored for engineering and degree students
           </h1>
-          <p className="text-slate-600">
-            Select single deliverables or combine multiple services in one project enquiry.
+          <p className="body-3 text-[#5e554a]">
+            Select individual deliverables or combine multiple services inside one project enquiry.
           </p>
         </div>
-        <Button asChild variant="navy" size="lg">
+        <Button asChild variant="navy" size="lg" className="shrink-0">
           <Link to="/submit">
-            Submit Project Enquiry
-            <ArrowRight className="h-4 w-4" />
+            <span>Submit project enquiry</span>
+            <ArrowRight size={16} />
           </Link>
         </Button>
       </div>
@@ -78,10 +77,10 @@ export function ServicesPage() {
             key={cat.key}
             type="button"
             onClick={() => setFilter(cat.key)}
-            className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
               filter === cat.key
-                ? "bg-blue-950 text-white shadow-xs"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-cyan-400"
+                ? "bg-[#1f1b16] text-[#f7f4ee]"
+                : "border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
             }`}
           >
             {cat.label}
@@ -92,54 +91,49 @@ export function ServicesPage() {
       {isLoading ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <Card key={idx} className="h-64 animate-pulse bg-slate-100" />
+            <Skeleton key={idx} className="h-64" />
           ))}
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((svc, idx) => (
-            <Reveal key={svc._id} delayMs={idx * 45}>
-              <Card className="group flex h-full flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-cyan-300 hover:shadow-lg">
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-700">
-                        {svc.category}
-                      </span>
-                      <CardTitle className="mt-1">{svc.name}</CardTitle>
-                    </div>
-                    <Badge variant={svc.isPackage ? "navy" : "cyan"}>
-                      {svc.isCustomPrice
-                        ? svc.priceLabel || "Price based on project"
-                        : `From ${formatServicePrice(svc)}`}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm text-slate-600 leading-relaxed">{svc.description}</p>
-                  {svc.features.length > 0 && (
-                    <ul className="space-y-1.5 text-sm text-slate-700">
-                      {svc.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <Check className="h-4 w-4 shrink-0 text-cyan-600 mt-0.5" />
-                          <span>{feat}</span>
+          {services.map((svc) => (
+            <Card key={svc._id} className="flex flex-col justify-between">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-mono text-xs text-[#7b7266] capitalize">
+                    {svc.category}
+                  </span>
+                  <span className="font-mono text-sm font-medium text-[#8f6214] tabular">
+                    {formatServicePrice(svc)}
+                  </span>
+                </div>
+                <CardTitle className="mt-2">{svc.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col justify-between space-y-5">
+                <div className="space-y-4">
+                  <p className="body-6 text-[#5e554a]">{svc.description}</p>
+                  {svc.features?.length > 0 && (
+                    <ul className="space-y-1.5 text-xs text-[#5e554a]">
+                      {svc.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <Check size={14} className="mt-0.5 shrink-0 text-[#8f6214]" />
+                          <span>{f}</span>
                         </li>
                       ))}
                     </ul>
                   )}
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    <span>Turnaround: {svc.deliveryDays}</span>
-                    <Link
-                      to={`/submit?service=${svc.slug}`}
-                      className="inline-flex items-center gap-1 font-semibold text-blue-950 hover:text-cyan-700"
-                    >
-                      Start Enquiry
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            </Reveal>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-4">
+                  <span className="font-mono text-xs text-[#7b7266] tabular">
+                    Delivery: {svc.deliveryDays}
+                  </span>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to={`/submit?service=${svc.slug}`}>Request service</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

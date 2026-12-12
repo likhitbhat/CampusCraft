@@ -3,19 +3,25 @@ import { EnquiryStatus } from "@/types";
 
 const statusVariantMap: Record<
   EnquiryStatus,
-  "default" | "navy" | "cyan" | "amber" | "emerald" | "indigo" | "red"
+  { variant: "default" | "navy" | "brass" | "amber" | "emerald" | "red"; dot: string }
 > = {
-  Draft: "default",
-  Submitted: "cyan",
-  "Awaiting WhatsApp Confirmation": "amber",
-  Confirmed: "emerald",
-  "Under Review": "indigo",
-  Contacted: "navy",
-  "Work in Progress": "cyan",
-  Completed: "emerald",
-  Cancelled: "red",
+  Draft: { variant: "default", dot: "bg-[#7b7266]" },
+  Submitted: { variant: "default", dot: "bg-[#5e554a]" },
+  "Awaiting WhatsApp Confirmation": { variant: "amber", dot: "bg-[#a16207]" },
+  Confirmed: { variant: "emerald", dot: "bg-[#15803d]" },
+  "Under Review": { variant: "brass", dot: "bg-[#8f6214]" },
+  Contacted: { variant: "navy", dot: "bg-[#d9aa5b]" },
+  "Work in Progress": { variant: "brass", dot: "bg-[#8f6214]" },
+  Completed: { variant: "emerald", dot: "bg-[#15803d]" },
+  Cancelled: { variant: "red", dot: "bg-[#b91c1c]" },
 };
 
 export function StatusBadge({ status }: { status: EnquiryStatus }) {
-  return <Badge variant={statusVariantMap[status] ?? "default"}>{status}</Badge>;
+  const cfg = statusVariantMap[status] ?? { variant: "default", dot: "bg-[#7b7266]" };
+  return (
+    <Badge variant={cfg.variant}>
+      <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} aria-hidden="true" />
+      <span>{status}</span>
+    </Badge>
+  );
 }

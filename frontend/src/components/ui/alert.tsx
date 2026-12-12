@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 type AlertVariant = "info" | "warning" | "success" | "error";
 
 const variantStyles: Record<AlertVariant, string> = {
-  info: "border-cyan-200 bg-cyan-50/70 text-cyan-950",
-  warning: "border-amber-200 bg-amber-50/80 text-amber-950",
-  success: "border-emerald-200 bg-emerald-50/80 text-emerald-950",
-  error: "border-red-200 bg-red-50/80 text-red-900",
+  info: "border-[#1f1b16]/12 bg-[#efe9df]/70 text-[#1f1b16]",
+  warning: "border-[#a16207]/25 bg-[#fef3c7]/55 text-[#713f12]",
+  success: "border-[#15803d]/25 bg-[#dcfce7]/60 text-[#14532d]",
+  error: "border-[#b91c1c]/25 bg-[#fee2e2]/65 text-[#7f1d1d]",
 };
 
 export function Alert({

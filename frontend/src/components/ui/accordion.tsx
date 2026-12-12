@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronDown } from "lucide-react";
+import { CaretDown } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export const Accordion = AccordionPrimitive.Root;
@@ -11,7 +11,7 @@ export const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn("border-b border-slate-200", className)}
+    className={cn("border-b border-[#1f1b16]/10", className)}
     {...props}
   />
 ));
@@ -25,13 +25,16 @@ export const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between py-4 text-left text-base font-semibold text-slate-900 transition-all hover:text-cyan-700 cursor-pointer [&[data-state=open]>svg]:rotate-180",
+        "flex flex-1 items-center justify-between py-4 text-left text-[15px] font-medium text-[#1f1b16] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#8f6214] cursor-pointer [&[data-state=open]>svg]:rotate-180",
         className
       )}
       {...props}
     >
       {children}
-      <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200" />
+      <CaretDown
+        size={16}
+        className="shrink-0 text-[#7b7266] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
@@ -44,7 +47,7 @@ export const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     className={cn(
-      "overflow-hidden text-sm text-slate-600 leading-relaxed pb-4",
+      "overflow-hidden text-sm text-[#5e554a] leading-relaxed pb-4",
       className
     )}
     {...props}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle, Info, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CheckCircle2, Info, Send } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FileUploader, PendingUploadFile } from "@/components/enquiry/FileUploader";
 import { Alert } from "@/components/ui/alert";
@@ -16,11 +16,11 @@ import { formatEstimateWithCustom, formatServicePrice } from "@/lib/utils";
 import { Enquiry, ServiceItem } from "@/types";
 
 const STEP_TITLES = [
-  "Personal Details",
-  "Project Details",
-  "Services & Estimate",
-  "Upload Files",
-  "Review & Submit",
+  "Personal details",
+  "Project details",
+  "Services & estimate",
+  "Upload files",
+  "Review & submit",
 ];
 
 export function SubmitProjectPage() {
@@ -66,7 +66,6 @@ export function SubmitProjectPage() {
   const [files, setFiles] = useState<PendingUploadFile[]>([]);
   const [consentAccepted, setConsentAccepted] = useState(false);
 
-  // Restore autosaved form draft on mount
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(draftStorageKey);
@@ -88,7 +87,6 @@ export function SubmitProjectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftStorageKey]);
 
-  // Autosave progress locally
   useEffect(() => {
     try {
       sessionStorage.setItem(
@@ -128,7 +126,6 @@ export function SubmitProjectPage() {
 
   const services = servicesData?.services ?? [];
 
-  // Pre-select services passed from /services or /pricing query params
   useEffect(() => {
     if (services.length === 0 || selectedServiceIds.length > 0) return;
     const single = searchParams.get("service");
@@ -169,7 +166,7 @@ export function SubmitProjectPage() {
         !personalInfo.university.trim()
       ) {
         setError(
-          "Please fill in all personal fields and ensure your WhatsApp number includes country code (e.g. +919876543210)."
+          "Please complete all personal fields and ensure your WhatsApp number includes country code (e.g. +919876543210)."
         );
         return false;
       }
@@ -182,7 +179,7 @@ export function SubmitProjectPage() {
         !projectInfo.requiredDeliveryDate
       ) {
         setError(
-          "Please complete project title, description (min 10 chars), objectives, technologies, and required delivery date."
+          "Please fill project title, description (minimum 10 characters), objectives, technologies, and target delivery date."
         );
         return false;
       }
@@ -223,10 +220,7 @@ export function SubmitProjectPage() {
       formData.append("serviceIds", JSON.stringify(selectedServiceIds));
       formData.append("consentAccepted", "true");
       formData.append("saveAsDraft", saveAsDraft ? "true" : "false");
-      formData.append(
-        "fileCategories",
-        JSON.stringify(files.map((item) => item.category))
-      );
+      formData.append("fileCategories", JSON.stringify(files.map((item) => item.category)));
 
       for (const item of files) {
         formData.append("files", item.file);
@@ -255,18 +249,18 @@ export function SubmitProjectPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
-      <div className="space-y-2">
-        <Badge variant="cyan">Multi-Step Enquiry Form</Badge>
-        <h1 className="text-3xl font-extrabold text-slate-950">Submit Your Project</h1>
-        <p className="text-sm text-slate-600">
-          Fill in your project details, upload college templates, preview your estimated price,
-          and confirm via WhatsApp.
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+      <div className="space-y-2 border-b border-[#1f1b16]/10 pb-6">
+        <p className="font-mono text-xs text-[#8f6214] tabular">Project submission desk</p>
+        <h1 className="font-display heading-2 text-[#1f1b16]">Submit your project</h1>
+        <p className="body-6 text-[#5e554a]">
+          Fill in your project requirements, attach college templates, review your starting
+          estimate, and confirm on WhatsApp.
         </p>
       </div>
 
       {/* Stepper */}
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {STEP_TITLES.map((title, idx) => {
           const active = idx === step;
           const completed = idx < step;
@@ -275,18 +269,18 @@ export function SubmitProjectPage() {
               key={title}
               type="button"
               onClick={() => idx < step && setStep(idx)}
-              className={`rounded-xl border px-3 py-2.5 text-left transition ${
+              className={`rounded-xl border px-3 py-2.5 text-left transition-colors duration-150 ${
                 active
-                  ? "border-cyan-600 bg-cyan-50/70 text-blue-950"
+                  ? "border-[#8f6214] bg-[#fdfbf7] text-[#1f1b16]"
                   : completed
-                    ? "border-emerald-200 bg-emerald-50/50 text-emerald-900 cursor-pointer"
-                    : "border-slate-200 bg-white text-slate-400"
+                    ? "border-[#15803d]/25 bg-[#efe9df]/60 text-[#1f1b16] cursor-pointer"
+                    : "border-[#1f1b16]/10 bg-[#fdfbf7]/60 text-[#7b7266]"
               }`}
             >
-              <div className="text-[11px] font-bold uppercase tracking-wider">
-                Step {idx + 1}
+              <div className="font-mono text-xs text-[#8f6214] tabular">
+                0{idx + 1}
               </div>
-              <div className="truncate text-xs font-semibold mt-0.5">{title}</div>
+              <div className="truncate text-xs font-medium mt-0.5">{title}</div>
             </button>
           );
         })}
@@ -296,22 +290,22 @@ export function SubmitProjectPage() {
         <Alert variant="info" className="flex flex-wrap items-center justify-between gap-2">
           <span>Your unsaved project draft was restored automatically.</span>
           <Button type="button" size="sm" variant="outline" onClick={discardAutosave}>
-            Discard Draft
+            Discard draft
           </Button>
         </Alert>
       )}
 
       {error && <Alert variant="error">{error}</Alert>}
 
-      <Card className="shadow-md">
-        <CardHeader className="border-b border-slate-100">
+      <Card>
+        <CardHeader className="border-b border-[#1f1b16]/10">
           <CardTitle>{STEP_TITLES[step]}</CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-5">
           {step === 0 && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Student Name *</Label>
+                <Label>Student name</Label>
                 <Input
                   value={personalInfo.studentName}
                   onChange={(e) =>
@@ -321,7 +315,7 @@ export function SubmitProjectPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>WhatsApp Number (with country code) *</Label>
+                <Label>WhatsApp number (with country code)</Label>
                 <Input
                   value={personalInfo.whatsappNumber}
                   onChange={(e) =>
@@ -331,18 +325,16 @@ export function SubmitProjectPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Email Address *</Label>
+                <Label>Email address</Label>
                 <Input
                   type="email"
                   value={personalInfo.email}
-                  onChange={(e) =>
-                    setPersonalInfo({ ...personalInfo, email: e.target.value })
-                  }
+                  onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
                   placeholder="rahul@college.edu"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>College Name *</Label>
+                <Label>College name</Label>
                 <Input
                   value={personalInfo.collegeName}
                   onChange={(e) =>
@@ -352,7 +344,7 @@ export function SubmitProjectPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Department *</Label>
+                <Label>Department</Label>
                 <Input
                   value={personalInfo.department}
                   onChange={(e) =>
@@ -362,7 +354,7 @@ export function SubmitProjectPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Semester *</Label>
+                <Label>Semester</Label>
                 <Input
                   value={personalInfo.semester}
                   onChange={(e) =>
@@ -372,7 +364,7 @@ export function SubmitProjectPage() {
                 />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label>University *</Label>
+                <Label>University</Label>
                 <Input
                   value={personalInfo.university}
                   onChange={(e) =>
@@ -385,84 +377,76 @@ export function SubmitProjectPage() {
           )}
 
           {step === 1 && (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Project Title *</Label>
-                  <Input
-                    value={projectInfo.projectTitle}
-                    onChange={(e) =>
-                      setProjectInfo({ ...projectInfo, projectTitle: e.target.value })
-                    }
-                    placeholder="Smart Attendance System using Computer Vision"
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Project Description *</Label>
-                  <Textarea
-                    value={projectInfo.projectDescription}
-                    onChange={(e) =>
-                      setProjectInfo({ ...projectInfo, projectDescription: e.target.value })
-                    }
-                    placeholder="Explain the problem statement, modules, and how your project works..."
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Project Objectives *</Label>
-                  <Textarea
-                    value={projectInfo.projectObjectives}
-                    onChange={(e) =>
-                      setProjectInfo({ ...projectInfo, projectObjectives: e.target.value })
-                    }
-                    placeholder="List the core goals and deliverables of your project..."
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Technologies Used *</Label>
-                  <Input
-                    value={projectInfo.technologiesUsed}
-                    onChange={(e) =>
-                      setProjectInfo({ ...projectInfo, technologiesUsed: e.target.value })
-                    }
-                    placeholder="React, Node.js, MongoDB, Python, OpenCV"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Required Delivery Date *</Label>
-                  <Input
-                    type="date"
-                    value={projectInfo.requiredDeliveryDate}
-                    onChange={(e) =>
-                      setProjectInfo({
-                        ...projectInfo,
-                        requiredDeliveryDate: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Team Member Names (optional)</Label>
-                  <Input
-                    value={projectInfo.teamMemberNames}
-                    onChange={(e) =>
-                      setProjectInfo({ ...projectInfo, teamMemberNames: e.target.value })
-                    }
-                    placeholder="Rahul Sharma, Sneha K, Arjun Rao"
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Special Instructions (optional)</Label>
-                  <Textarea
-                    value={projectInfo.specialInstructions}
-                    onChange={(e) =>
-                      setProjectInfo({
-                        ...projectInfo,
-                        specialInstructions: e.target.value,
-                      })
-                    }
-                    placeholder="Specific slide count, IEEE citations, font sizes, or viva focus..."
-                  />
-                </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Project title</Label>
+                <Input
+                  value={projectInfo.projectTitle}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, projectTitle: e.target.value })
+                  }
+                  placeholder="Smart Attendance System using Computer Vision"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Project description</Label>
+                <Textarea
+                  value={projectInfo.projectDescription}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, projectDescription: e.target.value })
+                  }
+                  placeholder="Explain the problem statement, modules, and workflow."
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Project objectives</Label>
+                <Textarea
+                  value={projectInfo.projectObjectives}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, projectObjectives: e.target.value })
+                  }
+                  placeholder="List core goals and deliverables."
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Technologies used</Label>
+                <Input
+                  value={projectInfo.technologiesUsed}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, technologiesUsed: e.target.value })
+                  }
+                  placeholder="React, Node.js, MongoDB, Python, OpenCV"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Required delivery date</Label>
+                <Input
+                  type="date"
+                  value={projectInfo.requiredDeliveryDate}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, requiredDeliveryDate: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Team member names (optional)</Label>
+                <Input
+                  value={projectInfo.teamMemberNames}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, teamMemberNames: e.target.value })
+                  }
+                  placeholder="Rahul Sharma, Sneha K, Arjun Rao"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Special instructions (optional)</Label>
+                <Textarea
+                  value={projectInfo.specialInstructions}
+                  onChange={(e) =>
+                    setProjectInfo({ ...projectInfo, specialInstructions: e.target.value })
+                  }
+                  placeholder="Slide count limits, IEEE citation formatting, or viva emphasis."
+                />
               </div>
             </div>
           )}
@@ -470,7 +454,7 @@ export function SubmitProjectPage() {
           {step === 2 && (
             <div className="space-y-5">
               {loadingServices ? (
-                <p className="text-sm text-slate-500">Loading services...</p>
+                <p className="text-sm text-[#7b7266]">Loading services</p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {services.map((svc) => {
@@ -478,10 +462,10 @@ export function SubmitProjectPage() {
                     return (
                       <label
                         key={svc._id}
-                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition ${
+                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-colors duration-150 ${
                           checked
-                            ? "border-cyan-600 bg-cyan-50/50 shadow-xs"
-                            : "border-slate-200 bg-white hover:bg-slate-50"
+                            ? "border-[#8f6214] bg-[#efe9df]/70"
+                            : "border-[#1f1b16]/12 bg-[#ffffff] hover:bg-[#f7f4ee]"
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -489,14 +473,16 @@ export function SubmitProjectPage() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleService(svc._id)}
-                            className="mt-1 h-4 w-4 rounded border-slate-300 text-cyan-600"
+                            className="mt-1 h-4 w-4 rounded border-[#1f1b16]/25 accent-[#8f6214]"
                           />
                           <div>
-                            <p className="text-sm font-bold text-slate-900">{svc.name}</p>
-                            <p className="mt-0.5 text-xs text-slate-500">{svc.deliveryDays}</p>
+                            <p className="text-sm font-medium text-[#1f1b16]">{svc.name}</p>
+                            <p className="mt-0.5 text-xs text-[#7b7266] tabular">
+                              {svc.deliveryDays}
+                            </p>
                           </div>
                         </div>
-                        <span className="text-sm font-extrabold text-blue-950 shrink-0 text-right">
+                        <span className="font-mono text-sm font-medium text-[#1f1b16] shrink-0 text-right tabular">
                           {formatServicePrice(svc)}
                         </span>
                       </label>
@@ -505,17 +491,14 @@ export function SubmitProjectPage() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-blue-950/15 bg-slate-50 p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="rounded-xl border border-[#1f1b16]/12 bg-[#efe9df]/65 p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Estimated Starting Total
-                  </p>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Estimate only — final price confirmed personally after reviewing project
-                    requirements.
+                  <p className="font-mono text-xs text-[#5e554a]">Estimated starting total</p>
+                  <p className="text-xs text-[#7b7266] mt-0.5">
+                    Estimate only. Final pricing is confirmed personally after reviewing requirements.
                   </p>
                 </div>
-                <div className="text-xl font-extrabold text-blue-950">
+                <div className="font-mono text-xl font-medium text-[#1f1b16] tabular">
                   {formatEstimateWithCustom(selectedServices, estimatedTotal)}
                 </div>
               </div>
@@ -525,10 +508,10 @@ export function SubmitProjectPage() {
           {step === 3 && (
             <div className="space-y-4">
               <Alert variant="info" className="flex items-start gap-2.5">
-                <Info className="h-4 w-4 shrink-0 mt-0.5 text-cyan-700" />
+                <Info size={16} className="shrink-0 mt-0.5 text-[#8f6214]" />
                 <span>
-                  Attach your college PPT/Report/LaTeX template, existing drafts, source code
-                  ZIP, screenshots, or diagrams. Tag each file using its dropdown category.
+                  Attach your college PPT, Word, or LaTeX template, existing drafts, source code
+                  ZIP, screenshots, or diagrams. Label each file using its category menu.
                 </span>
               </Alert>
               <FileUploader files={files} onChange={setFiles} onError={setError} />
@@ -538,82 +521,80 @@ export function SubmitProjectPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 text-sm">
-                <div className="rounded-xl border border-slate-200 p-4 space-y-1.5">
-                  <h3 className="font-bold text-slate-900">Student Information</h3>
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#ffffff] p-4 space-y-1.5">
+                  <h3 className="font-medium text-[#1f1b16]">Student information</h3>
                   <p>{personalInfo.studentName}</p>
-                  <p className="text-slate-600">{personalInfo.whatsappNumber}</p>
-                  <p className="text-slate-600">{personalInfo.email}</p>
-                  <p className="text-slate-600">
-                    {personalInfo.collegeName} • {personalInfo.department} (
-                    {personalInfo.semester})
+                  <p className="font-mono text-xs text-[#5e554a] tabular">
+                    {personalInfo.whatsappNumber}
                   </p>
-                  <p className="text-slate-500 text-xs">{personalInfo.university}</p>
+                  <p className="text-[#5e554a]">{personalInfo.email}</p>
+                  <p className="text-[#5e554a]">
+                    {personalInfo.collegeName} — {personalInfo.department} ({personalInfo.semester})
+                  </p>
+                  <p className="text-xs text-[#7b7266]">{personalInfo.university}</p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 p-4 space-y-1.5">
-                  <h3 className="font-bold text-slate-900">Project Summary</h3>
-                  <p className="font-medium text-blue-950">{projectInfo.projectTitle}</p>
-                  <p className="text-xs text-slate-600 line-clamp-3">
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#ffffff] p-4 space-y-1.5">
+                  <h3 className="font-medium text-[#1f1b16]">Project summary</h3>
+                  <p className="font-medium text-[#8f6214]">{projectInfo.projectTitle}</p>
+                  <p className="text-xs text-[#5e554a] line-clamp-3">
                     {projectInfo.projectDescription}
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Tech: {projectInfo.technologiesUsed}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Target Date: {projectInfo.requiredDeliveryDate}
+                  <p className="text-xs text-[#7b7266]">Tech: {projectInfo.technologiesUsed}</p>
+                  <p className="font-mono text-xs text-[#7b7266] tabular">
+                    Target date: {projectInfo.requiredDeliveryDate}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-4 space-y-2">
+              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#ffffff] p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900 text-sm">
-                    Selected Services ({selectedServices.length})
+                  <h3 className="font-medium text-[#1f1b16] text-sm">
+                    Selected services ({selectedServices.length})
                   </h3>
-                  <span className="text-lg font-extrabold text-blue-950">
+                  <span className="font-mono text-lg font-medium text-[#1f1b16] tabular">
                     Est. {formatEstimateWithCustom(selectedServices, estimatedTotal)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {selectedServices.map((s) => (
-                    <Badge key={s._id} variant="cyan">
+                    <Badge key={s._id} variant="default">
                       {s.name} ({formatServicePrice(s)})
                     </Badge>
                   ))}
                 </div>
-                <p className="text-xs text-slate-500 pt-1">
-                  Uploaded files: {files.length} file{files.length === 1 ? "" : "s"}. No online
-                  payment is charged.
+                <p className="text-xs text-[#7b7266] pt-1 tabular">
+                  Attached files: {files.length} file{files.length === 1 ? "" : "s"}. Zero online
+                  payment collected.
                 </p>
               </div>
 
               <Alert variant="warning">
-                <strong>Important Disclaimer:</strong> The displayed amount (
-                {formatEstimateWithCustom(selectedServices, estimatedTotal)}) is an estimate only.
-                Final pricing will be confirmed personally by our administrator via WhatsApp after
+                The displayed amount ({formatEstimateWithCustom(selectedServices, estimatedTotal)})
+                is an estimate only. Final pricing will be confirmed personally on WhatsApp after
                 reviewing your project requirements and templates.
               </Alert>
 
-              <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-start gap-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 text-xs text-[#5e554a] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consentAccepted}
                   onChange={(e) => setConsentAccepted(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600"
+                  className="mt-0.5 h-4 w-4 rounded border-[#1f1b16]/25 accent-[#8f6214]"
                 />
                 <span>
                   I confirm that the uploaded templates and project details are accurate, and I
-                  consent to CampusCraft contacting me on my WhatsApp number (
-                  <strong>{personalInfo.whatsappNumber}</strong>) to confirm and process this
-                  enquiry.
+                  consent to CampusCraft contacting me on WhatsApp (
+                  <strong className="font-mono text-[#1f1b16]">{personalInfo.whatsappNumber}</strong>)
+                  to confirm and process this enquiry.
                 </span>
               </label>
 
               {submitting && uploadProgress > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs text-slate-600">
-                    <span>Uploading files & creating enquiry...</span>
-                    <span>{uploadProgress}%</span>
+                  <div className="flex justify-between text-xs text-[#5e554a] tabular">
+                    <span>Uploading files and creating enquiry</span>
+                    <span className="font-mono">{uploadProgress}%</span>
                   </div>
                   <Progress value={uploadProgress} />
                 </div>
@@ -621,21 +602,21 @@ export function SubmitProjectPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1f1b16]/10 pt-5">
             <Button
               type="button"
               variant="outline"
               onClick={handleBack}
               disabled={step === 0 || submitting}
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back
+              <ArrowLeft size={16} />
+              <span>Back</span>
             </Button>
 
             {step < STEP_TITLES.length - 1 ? (
               <Button type="button" variant="navy" onClick={handleNext}>
-                Continue
-                <ArrowRight className="h-4 w-4" />
+                <span>Continue</span>
+                <ArrowRight size={16} />
               </Button>
             ) : (
               <div className="flex flex-wrap gap-2.5">
@@ -645,7 +626,7 @@ export function SubmitProjectPage() {
                   disabled={submitting}
                   onClick={() => handleSubmit(true)}
                 >
-                  Save as Draft
+                  Save as draft
                 </Button>
                 <Button
                   type="button"
@@ -653,8 +634,8 @@ export function SubmitProjectPage() {
                   disabled={submitting}
                   onClick={() => handleSubmit(false)}
                 >
-                  <Send className="h-4 w-4" />
-                  {submitting ? "Submitting..." : "Submit Enquiry"}
+                  <PaperPlaneTilt size={16} />
+                  <span>{submitting ? "Submitting" : "Submit enquiry"}</span>
                 </Button>
               </div>
             )}
@@ -662,8 +643,8 @@ export function SubmitProjectPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-2 text-xs text-slate-500">
-        <CheckCircle2 className="h-4 w-4 text-cyan-600" />
+      <div className="flex items-center gap-2 text-xs text-[#7b7266]">
+        <CheckCircle size={16} className="text-[#8f6214]" />
         <span>Files are encrypted in transit and stored privately per student account.</span>
       </div>
     </div>

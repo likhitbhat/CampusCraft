@@ -1,6 +1,5 @@
-import { ArrowLeft, Compass, FilePlus2 } from "lucide-react";
+import { ArrowLeft, Compass, FilePlus } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/lib/usePageMeta";
 
@@ -14,33 +13,31 @@ export function NotFoundPage() {
 
   return (
     <div className="mx-auto flex min-h-[65vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
-      <Badge variant="cyan" className="font-mono">
-        404 • Page Not Found
-      </Badge>
-      <h1 className="mt-4 text-4xl font-extrabold text-slate-950">
-        We couldn&apos;t find that page
+      <p className="font-mono text-xs text-[#8f6214] tabular">Error 404</p>
+      <h1 className="font-display heading-2 mt-3 text-[#1f1b16]">
+        We could not find that page
       </h1>
-      <p className="mt-3 text-slate-600 leading-relaxed">
-        The link may be outdated or mistyped. You can head back to the homepage, explore our
-        documentation services, or submit a project enquiry.
+      <p className="mt-3 body-3 text-[#5e554a]">
+        The link may be outdated or mistyped. Head back to the homepage, browse documentation
+        services, or start a project enquiry.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button asChild variant="navy">
           <Link to="/">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
+            <ArrowLeft size={16} />
+            <span>Back to home</span>
           </Link>
         </Button>
         <Button asChild variant="outline">
           <Link to="/services">
-            <Compass className="h-4 w-4" />
-            Explore Services
+            <Compass size={16} />
+            <span>Explore services</span>
           </Link>
         </Button>
         <Button asChild variant="accent">
           <Link to="/submit">
-            <FilePlus2 className="h-4 w-4" />
-            Submit Project
+            <FilePlus size={16} />
+            <span>Submit project</span>
           </Link>
         </Button>
       </div>

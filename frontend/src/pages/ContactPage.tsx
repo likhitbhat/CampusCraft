@@ -1,8 +1,7 @@
 import React, { useState } from "react";
+import { EnvelopeSimple, PaperPlaneTilt, WhatsappLogo } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { Mail, MessageCircle, Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -65,20 +64,22 @@ export function ContactPage() {
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-5">
-          <Badge variant="cyan">Contact & WhatsApp Support</Badge>
-          <h1 className="text-4xl font-extrabold text-slate-950">Get in Touch</h1>
-          <p className="text-slate-600 leading-relaxed">
-            Have questions about college templates, urgent deadlines, or custom quotations? Send us
-            a message or connect directly via WhatsApp.
-          </p>
+          <div className="space-y-2">
+            <p className="font-mono text-xs text-[#8f6214] tabular">05 · Support desk</p>
+            <h1 className="font-display heading-2 text-[#1f1b16]">Get in touch</h1>
+            <p className="body-3 text-[#5e554a]">
+              Questions about college templates, urgent deadlines, or custom quotations? Send a
+              message or connect directly on WhatsApp.
+            </p>
+          </div>
 
           <Card>
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="p-6 space-y-5">
               <div className="flex items-start gap-3">
-                <MessageCircle className="h-5 w-5 text-emerald-600 mt-0.5" />
+                <WhatsappLogo size={18} className="text-[#15803d] mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-slate-900">WhatsApp Support Desk</h3>
-                  <p className="text-sm text-slate-600 mt-0.5">
+                  <h2 className="title-3 text-[#1f1b16]">WhatsApp support desk</h2>
+                  <p className="text-sm text-[#5e554a] mt-0.5">
                     Fastest way to discuss templates and delivery dates.
                   </p>
                   <Button asChild variant="whatsapp" size="sm" className="mt-3">
@@ -89,13 +90,13 @@ export function ContactPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-slate-100 pt-4">
-                <Mail className="h-5 w-5 text-cyan-600 mt-0.5" />
+              <div className="flex items-start gap-3 border-t border-[#1f1b16]/10 pt-5">
+                <EnvelopeSimple size={18} className="text-[#8f6214] mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-slate-900">Support Email</h3>
+                  <h2 className="title-3 text-[#1f1b16]">Support email</h2>
                   <a
                     href="mailto:bhatlikhit297@gmail.com"
-                    className="text-sm text-cyan-700 hover:underline"
+                    className="text-sm text-[#8f6214] hover:underline"
                   >
                     bhatlikhit297@gmail.com
                   </a>
@@ -108,7 +109,7 @@ export function ContactPage() {
         <div className="lg:col-span-7">
           <Card>
             <CardHeader>
-              <CardTitle>Send Us a Message</CardTitle>
+              <CardTitle>Send us a message</CardTitle>
             </CardHeader>
             <CardContent>
               {status && (
@@ -119,7 +120,7 @@ export function ContactPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="contact-name">Your Name</Label>
+                    <Label htmlFor="contact-name">Your name</Label>
                     <Input
                       id="contact-name"
                       required
@@ -129,7 +130,7 @@ export function ContactPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="contact-email">Email Address</Label>
+                    <Label htmlFor="contact-email">Email address</Label>
                     <Input
                       id="contact-email"
                       type="email"
@@ -143,10 +144,9 @@ export function ContactPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="contact-wa">WhatsApp Number</Label>
+                    <Label htmlFor="contact-wa">WhatsApp number (optional)</Label>
                     <Input
                       id="contact-wa"
-                      required
                       value={form.whatsappNumber}
                       onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
                       placeholder="+919876543210"
@@ -159,7 +159,7 @@ export function ContactPage() {
                       required
                       value={form.subject}
                       onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      placeholder="Major Project Report Enquiry"
+                      placeholder="Final-year report formatting query"
                     />
                   </div>
                 </div>
@@ -171,13 +171,13 @@ export function ContactPage() {
                     required
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Share your college format or timeline question..."
+                    placeholder="Share your branch, university template requirements, and target date."
                   />
                 </div>
 
-                <Button type="submit" variant="navy" disabled={submitting}>
-                  <Send className="h-4 w-4" />
-                  {submitting ? "Sending..." : "Send Message"}
+                <Button type="submit" variant="navy" size="lg" disabled={submitting}>
+                  <PaperPlaneTilt size={16} />
+                  <span>{submitting ? "Sending message" : "Send message"}</span>
                 </Button>
               </form>
             </CardContent>

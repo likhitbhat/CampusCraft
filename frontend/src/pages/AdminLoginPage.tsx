@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeSlash, ShieldCheck } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -38,16 +38,16 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6 animate-cc-fade-up">
-      <Card className="border-blue-950/20 shadow-lg">
+    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <Card>
         <CardHeader>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-950 text-cyan-400 mb-2">
-            <ShieldCheck className="h-5 w-5" />
+          <div className="flex items-center gap-2 font-mono text-xs text-[#8f6214]">
+            <ShieldCheck size={16} />
+            <span>Coordinator access</span>
           </div>
-          <CardTitle className="text-2xl">Administrator Login</CardTitle>
+          <CardTitle className="font-display text-2xl">Administrator login</CardTitle>
           <CardDescription>
-            Sign in with your CampusCraft administrator credentials to manage confirmed
-            enquiries, files, and pricing.
+            Sign in with administrator credentials to review confirmed enquiries, files, and pricing.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,7 +58,7 @@ export function AdminLoginPage() {
           )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="admin-email">Admin Email</Label>
+              <Label htmlFor="admin-email">Admin email</Label>
               <Input
                 id="admin-email"
                 type="email"
@@ -86,23 +86,23 @@ export function AdminLoginPage() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7b7266] hover:text-[#1f1b16] cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
             <Button type="submit" variant="navy" className="w-full" size="lg" disabled={loading}>
-              {loading ? "Authenticating..." : "Sign In to Admin Panel"}
+              {loading ? "Authenticating" : "Sign in to admin console"}
             </Button>
           </form>
 
           {import.meta.env.DEV && (
-            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+            <div className="mt-5 rounded-xl border border-[#1f1b16]/10 bg-[#efe9df]/60 p-3.5 text-xs text-[#5e554a]">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="font-bold text-slate-900">Sample Admin Credentials</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  <p className="font-medium text-[#1f1b16]">Sample admin credentials</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-[#5e554a]">
                     admin@campuscraft.in / Admin@CampusCraft2026!
                   </p>
                 </div>
