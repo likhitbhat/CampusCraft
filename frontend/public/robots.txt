@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /submit
+Disallow: /enquiries/
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://campuscraft.vercel.app/sitemap.xml

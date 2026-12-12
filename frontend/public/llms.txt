@@ -1,0 +1,13 @@
+# CampusCraft
+
+> College Project Documentation Service Platform
+
+CampusCraft helps college students prepare viva-ready Project PPTs, Mini-Project Reports, Major-Project Reports, Internship Reports, Abstracts, Project Synopses, and custom Project Builds using their own college templates.
+
+## Key Pages
+- `/` - Landing page, service showcase, workflow, starting prices, FAQ
+- `/services` - Full academic documentation & project building service catalog
+- `/pricing` - Interactive price estimator with starting prices (no online payment gateway)
+- `/how-it-works` - 10-step submission and verified WhatsApp confirmation workflow
+- `/about` - About CampusCraft
+- `/contact` - Support message form and WhatsApp support desk

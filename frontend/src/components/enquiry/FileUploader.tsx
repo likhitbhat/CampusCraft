@@ -1,0 +1,178 @@
+import React from "react";
+import { FileText, Trash2, UploadCloud } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatBytes } from "@/lib/utils";
+import { FileCategory } from "@/types";
+
+export const FILE_CATEGORY_OPTIONS: Array<{ value: FileCategory; label: string }> = [
+  { value: "college_ppt_template", label: "College PPT Template" },
+  { value: "latex_zip_template", label: "LaTeX ZIP Template" },
+  { value: "project_report_template", label: "Project Report Template" },
+  { value: "existing_pdf_report", label: "Existing PDF Report" },
+  { value: "word_document", label: "Word Document (.doc / .docx)" },
+  { value: "ppt_file", label: "PPT File (.ppt / .pptx)" },
+  { value: "source_code_zip", label: "Project Source Code ZIP" },
+  { value: "reference_document", label: "Reference Document" },
+  { value: "project_screenshot", label: "Project Screenshots" },
+  { value: "diagram_image", label: "Diagrams & Images" },
+];
+
+export interface PendingUploadFile {
+  id: string;
+  file: File;
+  category: FileCategory;
+}
+
+const ALLOWED_EXTENSIONS = [
+  ".ppt",
+  ".pptx",
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".zip",
+  ".rar",
+  ".tex",
+  ".txt",
+  ".md",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".svg",
+  ".drawio",
+];
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_FILES = 10;
+
+interface FileUploaderProps {
+  files: PendingUploadFile[];
+  onChange: (files: PendingUploadFile[]) => void;
+  onError: (msg: string | null) => void;
+}
+
+export function FileUploader({ files, onChange, onError }: FileUploaderProps) {
+  const handleSelectFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files ?? []);
+    if (selected.length === 0) return;
+
+    if (files.length + selected.length > MAX_FILES) {
+      onError(`You can upload up to ${MAX_FILES} files per enquiry.`);
+      e.target.value = "";
+      return;
+    }
+
+    const next: PendingUploadFile[] = [...files];
+    for (const f of selected) {
+      const lower = f.name.toLowerCase();
+      const extValid = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
+      if (!extValid) {
+        onError(
+          `Unsupported file "${f.name}". Allowed: PPT/PPTX, PDF, DOC/DOCX, ZIP/RAR, TEX, TXT, PNG/JPG/WEBP/SVG.`
+        );
+        e.target.value = "";
+        return;
+      }
+      if (f.size > MAX_FILE_BYTES) {
+        onError(`"${f.name}" exceeds the 25 MB per-file limit.`);
+        e.target.value = "";
+        return;
+      }
+
+      let defaultCat: FileCategory = "reference_document";
+      if (lower.endsWith(".ppt") || lower.endsWith(".pptx")) defaultCat = "college_ppt_template";
+      else if (lower.endsWith(".zip") || lower.endsWith(".rar")) defaultCat = "source_code_zip";
+      else if (lower.endsWith(".pdf")) defaultCat = "existing_pdf_report";
+      else if (lower.endsWith(".doc") || lower.endsWith(".docx"))
+        defaultCat = "project_report_template";
+      else if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
+        defaultCat = "project_screenshot";
+      else if (lower.endsWith(".svg") || lower.endsWith(".drawio")) defaultCat = "diagram_image";
+
+      next.push({
+        id: `${f.name}-${f.size}-${Math.random().toString(36).slice(2, 8)}`,
+        file: f,
+        category: defaultCat,
+      });
+    }
+
+    onError(null);
+    onChange(next);
+    e.target.value = "";
+  };
+
+  const updateCategory = (id: string, category: FileCategory) => {
+    onChange(files.map((item) => (item.id === id ? { ...item, category } : item)));
+  };
+
+  const removeFile = (id: string) => {
+    onChange(files.filter((item) => item.id !== id));
+  };
+
+  return (
+    <div className="space-y-4">
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition hover:border-cyan-500 hover:bg-cyan-50/30">
+        <UploadCloud className="h-10 w-10 text-cyan-600" />
+        <span className="mt-3 text-sm font-semibold text-slate-900">
+          Click to upload templates, reports, source ZIPs, or screenshots
+        </span>
+        <span className="mt-1 text-xs text-slate-500">
+          Up to {MAX_FILES} files • Max 25 MB each • PPTX, PDF, DOCX, ZIP, LaTeX, PNG, JPG, SVG
+        </span>
+        <input
+          type="file"
+          multiple
+          className="hidden"
+          onChange={handleSelectFiles}
+          accept={ALLOWED_EXTENSIONS.join(",")}
+        />
+      </label>
+
+      {files.length > 0 && (
+        <div className="space-y-2.5">
+          {files.map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900">
+                    {item.file.name}
+                  </p>
+                  <p className="text-xs text-slate-500">{formatBytes(item.file.size)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={item.category}
+                  onChange={(e) => updateCategory(item.id, e.target.value as FileCategory)}
+                  className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 focus:border-cyan-600 focus:outline-none"
+                >
+                  {FILE_CATEGORY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeFile(item.id)}
+                  aria-label={`Remove ${item.file.name}`}
+                >
+                  <Trash2 className="h-4 w-4 text-red-500" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
