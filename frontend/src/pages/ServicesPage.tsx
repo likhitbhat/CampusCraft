@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "@/components/ui/motion";
 import { api } from "@/lib/api";
+import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatServicePrice } from "@/lib/utils";
 import { ServiceCategory, ServiceItem } from "@/types";
@@ -37,13 +38,19 @@ export function ServicesPage() {
       );
       return res.data;
     },
+    retry: false,
   });
 
   const services = useMemo(() => {
-    const list = data?.services ?? [];
+    const list =
+      Array.isArray(data?.services) && data.services.length > 0
+        ? data.services
+        : isLoading
+          ? []
+          : FALLBACK_SERVICES;
     if (filter === "all") return list;
     return list.filter((s) => s.category === filter);
-  }, [data?.services, filter]);
+  }, [data?.services, filter, isLoading]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-8">

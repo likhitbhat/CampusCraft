@@ -51,8 +51,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       const res = await api.get<{ user: User }>("/auth/me");
-      setUser(res.data.user);
-      localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
+      if (res.data?.user?.id) {
+        setUser(res.data.user);
+        localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
+      } else {
+        logout();
+      }
     } catch {
       logout();
     } finally {

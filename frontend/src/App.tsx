@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { MainLayout, ProtectedRoute } from "@/components/layout/MainLayout";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { AuthProvider } from "@/context/AuthContext";
 
@@ -67,7 +68,8 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <MainLayout>
-            <Suspense fallback={<PageSkeleton />}>
+            <ErrorBoundary>
+              <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 {/* Public Pages */}
                 <Route path="/" element={<HomePage />} />
@@ -136,7 +138,8 @@ export function App() {
 
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
-            </Suspense>
+              </Suspense>
+            </ErrorBoundary>
           </MainLayout>
         </BrowserRouter>
       </AuthProvider>

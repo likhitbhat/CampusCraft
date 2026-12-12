@@ -32,12 +32,13 @@ export function ContactPage() {
   const { data } = useQuery({
     queryKey: ["public-services"],
     queryFn: async () => {
-      const res = await api.get<{ whatsapp: { businessNumber: string } }>("/services");
+      const res = await api.get<{ whatsapp?: { businessNumber?: string } }>("/services");
       return res.data;
     },
+    retry: false,
   });
 
-  const businessNumber = (data?.whatsapp.businessNumber || "919113872294").replace(
+  const businessNumber = (data?.whatsapp?.businessNumber || "919113872294").replace(
     /[^\d]/g,
     ""
   );

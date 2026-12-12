@@ -37,7 +37,7 @@ export function StudentDashboardPage() {
     },
   });
 
-  const enquiries = data ?? [];
+  const enquiries = Array.isArray(data) ? data : [];
   const confirmedCount = enquiries.filter((e) => Boolean(e.whatsapp.confirmedAt)).length;
   const pendingWaCount = enquiries.filter(
     (e) => e.status === "Awaiting WhatsApp Confirmation"

@@ -15,6 +15,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use((response) => {
+  const contentType = String(response.headers?.["content-type"] || "");
+  if (
+    response.config.responseType !== "blob" &&
+    (contentType.includes("text/html") ||
+      (typeof response.data === "string" && response.data.trim().startsWith("<")))
+  ) {
+    return Promise.reject(
+      new Error(
+        "Backend API endpoint is unavailable. Please ensure VITE_API_URL points to the deployed backend server."
+      )
+    );
+  }
+  return response;
+});
+
 export function getApiErrorMessage(err: unknown, fallback = "Something went wrong."): string {
   if (axios.isAxiosError(err)) {
     const data = err.response?.data as

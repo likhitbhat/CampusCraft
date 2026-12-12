@@ -133,7 +133,7 @@ export function AdminPricingPage() {
               <Skeleton className="h-20 w-full" />
             </div>
           ) : (
-            (services ?? []).map((svc) => {
+            (Array.isArray(services) ? services : []).map((svc) => {
               const draft = editing[svc._id] ?? {};
               const priceVal = draft.startingPrice ?? svc.startingPrice;
               const daysVal = draft.deliveryDays ?? svc.deliveryDays;

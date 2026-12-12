@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
+import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatEstimateWithCustom, formatServicePrice } from "@/lib/utils";
 import { ServiceItem } from "@/types";
@@ -30,9 +31,15 @@ export function PricingPage() {
       );
       return res.data;
     },
+    retry: false,
   });
 
-  const services = data?.services ?? [];
+  const services =
+    Array.isArray(data?.services) && data.services.length > 0
+      ? data.services
+      : isLoading
+        ? []
+        : FALLBACK_SERVICES;
 
   const toggleService = (id: string) => {
     setSelectedIds((prev) =>

@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnimatedStat, Reveal } from "@/components/ui/motion";
 import { api } from "@/lib/api";
+import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatInr, formatServicePrice } from "@/lib/utils";
 import { ServiceCategory, ServiceItem } from "@/types";
@@ -160,9 +161,15 @@ export function HomePage() {
       const res = await api.get<PublicServicesResponse>("/services");
       return res.data;
     },
+    retry: false,
   });
 
-  const services = data?.services ?? [];
+  const services =
+    Array.isArray(data?.services) && data.services.length > 0
+      ? data.services
+      : isLoading
+        ? []
+        : FALLBACK_SERVICES;
   const filteredServices = useMemo(() => {
     if (serviceFilter === "all") return services.slice(0, 6);
     return services.filter((s) => s.category === serviceFilter);
@@ -170,7 +177,7 @@ export function HomePage() {
 
   const activePreview = HERO_TABS.find((t) => t.id === heroTab) ?? HERO_TABS[0];
 
-  const whatsappUrl = `https://wa.me/${(data?.whatsapp.businessNumber || "919113872294").replace(
+  const whatsappUrl = `https://wa.me/${(data?.whatsapp?.businessNumber || "919113872294").replace(
     /[^\d]/g,
     ""
   )}?text=${encodeURIComponent("Hi CampusCraft! I have a question about project documentation.")}`;

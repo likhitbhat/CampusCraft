@@ -44,7 +44,7 @@ export function AdminDashboardPage() {
   });
 
   const analytics = analyticsData;
-  const recent = (enquiriesData ?? []).slice(0, 6);
+  const recent = (Array.isArray(enquiriesData) ? enquiriesData : []).slice(0, 6);
 
   const metricCards = [
     { label: "Total Enquiries", value: analytics?.totalEnquiries ?? 0, icon: Inbox },
