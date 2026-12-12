@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: campuscraft-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: FRONTEND_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: USE_IN_MEMORY_DB
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: ADMIN_NAME
+        value: CampusCraft Admin
+      - key: ADMIN_EMAIL
+        value: admin@campuscraft.in
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_WHATSAPP_NUMBER
+        value: "+919113872294"
+      - key: WHATSAPP_API_VERSION
+        value: v21.0
+      - key: WHATSAPP_BUSINESS_NUMBER
+        value: "919113872294"
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: local
