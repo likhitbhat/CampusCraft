@@ -194,12 +194,30 @@ export async function submitContactMessage(payload: {
   message: string;
 }): Promise<{ message: string }> {
   const client = requireSupabase();
+  const name = payload.name.trim();
+  const email = payload.email.trim();
+  const subject = payload.subject.trim();
+  const message = payload.message.trim();
+
+  if (name.length < 2 || name.length > 120) {
+    throw new Error("Please enter your full name (2 to 120 characters).");
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Please enter a valid email address.");
+  }
+  if (subject.length < 2 || subject.length > 200) {
+    throw new Error("Subject must be between 2 and 200 characters.");
+  }
+  if (message.length < 5 || message.length > 4000) {
+    throw new Error("Message must be between 5 and 4000 characters.");
+  }
+
   const { error } = await client.from("contact_messages").insert({
-    name: payload.name.trim(),
-    email: payload.email.trim(),
+    name,
+    email,
     whatsapp_number: payload.whatsappNumber?.trim() || "",
-    subject: payload.subject.trim(),
-    message: payload.message.trim(),
+    subject,
+    message,
   });
   if (error) throw new Error(error.message);
   return {

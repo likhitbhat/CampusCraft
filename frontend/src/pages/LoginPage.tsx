@@ -7,8 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { getSupabaseErrorMessage, isSupabaseConfigured } from "@/lib/supabase";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 export function LoginPage() {
+  usePageMeta({
+    title: "Student Login | CampusCraft",
+    description:
+      "Sign in to your CampusCraft student account with Google or email to submit project documentation enquiries.",
+    path: "/login",
+  });
   const { signInWithPassword, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

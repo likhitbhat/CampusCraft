@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { Download, FilePlus, WhatsappLogo } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { downloadPrivateFile, listMyEnquiries } from "@/lib/dataService";
+import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { formatDate, formatInr } from "@/lib/utils";
 
@@ -20,6 +23,7 @@ export function StudentDashboardPage() {
   });
 
   const { user } = useAuth();
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["my-enquiries"],
@@ -72,6 +76,7 @@ export function StudentDashboardPage() {
       </div>
 
       {/* Enquiries List */}
+      {downloadError && <Alert variant="error">{downloadError}</Alert>}
       <Card>
         <CardHeader className="border-b border-[#1f1b16]/10">
           <CardTitle>Submitted enquiries</CardTitle>
@@ -144,9 +149,12 @@ export function StudentDashboardPage() {
                             key={df.fileId}
                             size="sm"
                             variant="outline"
-                            onClick={() =>
-                              void downloadPrivateFile(enq, df.fileId, df.originalName)
-                            }
+                            onClick={() => {
+                              setDownloadError(null);
+                              void downloadPrivateFile(enq, df.fileId, df.originalName).catch(
+                                (err) => setDownloadError(getSupabaseErrorMessage(err))
+                              );
+                            }}
                           >
                             <Download size={14} />
                             <span>{df.originalName}</span>

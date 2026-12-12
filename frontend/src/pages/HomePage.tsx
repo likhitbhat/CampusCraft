@@ -203,11 +203,11 @@ export function HomePage() {
         {/* Studio scene artwork positioned right with soft blends into #161923 */}
         <div className="pointer-events-none absolute inset-0">
           <img
-            src="/hero-scene.jpg"
+            src="/hero-scene.webp"
             alt="Linen-bound thesis volume, architectural geometry sheets, and brushed antique brass compass on a dark slate drafting desk"
             fetchPriority="high"
-            width={1920}
-            height={1080}
+            width={1344}
+            height={756}
             className="h-full w-full object-cover object-right opacity-85"
           />
           <div

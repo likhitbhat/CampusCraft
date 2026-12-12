@@ -7,8 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { getSupabaseErrorMessage, isSupabaseConfigured } from "@/lib/supabase";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 export function RegisterPage() {
+  usePageMeta({
+    title: "Student Registration | CampusCraft",
+    description:
+      "Create a CampusCraft student account with Google or email to submit project PPTs, reports, synopses, and templates.",
+    path: "/register",
+  });
   const { signUpStudent, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
 
@@ -33,6 +40,21 @@ export function RegisterPage() {
     e.preventDefault();
     if (!form.consentAccepted) {
       setError("Please accept the privacy and data consent notice to register.");
+      return;
+    }
+    if (
+      form.password.length < 8 ||
+      !/[A-Z]/.test(form.password) ||
+      !/[a-z]/.test(form.password) ||
+      !/[0-9]/.test(form.password)
+    ) {
+      setError(
+        "Password must be at least 8 characters and include uppercase, lowercase, and a number."
+      );
+      return;
+    }
+    if (!/^\+\d{8,15}$/.test(form.whatsappNumber.trim())) {
+      setError("Enter a valid WhatsApp number with country code (for example +919876543210).");
       return;
     }
     setLoading(true);

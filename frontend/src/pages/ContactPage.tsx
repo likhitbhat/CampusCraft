@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { EnvelopeSimple, PaperPlaneTilt, WhatsappLogo } from "@phosphor-icons/react";
+import { EnvelopeSimple, PaperPlaneTilt, PhoneCall, WhatsappLogo } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -80,11 +80,19 @@ export function ContactPage() {
                   <p className="text-sm text-[#5e554a] mt-0.5">
                     Fastest way to discuss templates and delivery dates.
                   </p>
-                  <Button asChild variant="whatsapp" size="sm" className="mt-3">
-                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
-                      Message on WhatsApp
-                    </a>
-                  </Button>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button asChild variant="whatsapp" size="sm">
+                      <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
+                        Message on WhatsApp
+                      </a>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <a href={`tel:+${businessNumber}`}>
+                        <PhoneCall size={14} />
+                        <span>Call coordinator</span>
+                      </a>
+                    </Button>
+                  </div>
                 </div>
               </div>
 

@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
+import { validateUploadFileSignature } from "@/components/enquiry/FileUploader";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -143,6 +144,10 @@ export function AdminEnquiriesPage() {
   const uploadDeliverableMutation = useMutation({
     mutationFn: async (files: FileList) => {
       if (!activeEnquiry) throw new Error("No enquiry loaded.");
+      for (const f of Array.from(files)) {
+        const errMsg = await validateUploadFileSignature(f);
+        if (errMsg) throw new Error(errMsg);
+      }
       return adminUploadDeliverables(activeEnquiry, files);
     },
     onSuccess: () => {

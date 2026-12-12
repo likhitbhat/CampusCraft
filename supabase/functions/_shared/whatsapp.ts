@@ -1,8 +1,32 @@
-export const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-};
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://campuscraft-puce.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+
+export function isOriginAllowed(origin: string | null): boolean {
+  if (!origin) return true;
+  const extra = (Deno.env.get("ALLOWED_ORIGIN") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return [...DEFAULT_ALLOWED_ORIGINS, ...extra].includes(origin);
+}
+
+export function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("Origin");
+  const allowedOrigin =
+    origin && isOriginAllowed(origin) ? origin : "https://campuscraft-puce.vercel.app";
+
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+    Vary: "Origin",
+  };
+}
 
 export interface SelectedServiceRow {
   serviceId: string;

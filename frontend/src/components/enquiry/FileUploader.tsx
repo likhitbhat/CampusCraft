@@ -23,7 +23,7 @@ export interface PendingUploadFile {
   category: FileCategory;
 }
 
-const ALLOWED_EXTENSIONS = [
+export const ALLOWED_EXTENSIONS = [
   ".ppt",
   ".pptx",
   ".pdf",
@@ -42,8 +42,56 @@ const ALLOWED_EXTENSIONS = [
   ".drawio",
 ];
 
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const MAX_FILES = 10;
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_FILES = 10;
+
+/**
+ * Inspects file magic bytes and rejects executables/scripts masquerading under safe extensions.
+ */
+export async function validateUploadFileSignature(file: File): Promise<string | null> {
+  const lower = file.name.toLowerCase();
+  if (!ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+    return `Unsupported file "${file.name}". Allowed: PPT/PPTX, PDF, DOC/DOCX, ZIP/RAR, TEX, TXT, PNG/JPG/WEBP/SVG.`;
+  }
+  if (file.size === 0) {
+    return `"${file.name}" is empty.`;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return `"${file.name}" exceeds the 25 MB per-file limit.`;
+  }
+
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  // Block Windows PE/MZ (.exe/.dll) or ELF binaries regardless of extension
+  if ((head[0] === 0x4d && head[1] === 0x5a) || (head[0] === 0x7f && head[1] === 0x45 && head[2] === 0x4c && head[3] === 0x46)) {
+    return `Security check rejected "${file.name}": executable files are not allowed.`;
+  }
+
+  if (lower.endsWith(".pdf")) {
+    const headerStr = String.fromCharCode(...head.slice(0, 4));
+    if (headerStr !== "%PDF") {
+      return `"${file.name}" does not have a valid PDF file header.`;
+    }
+  } else if (lower.endsWith(".png")) {
+    if (head[0] !== 0x89 || head[1] !== 0x50 || head[2] !== 0x4e || head[3] !== 0x47) {
+      return `"${file.name}" does not have a valid PNG signature.`;
+    }
+  } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+    if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) {
+      return `"${file.name}" does not have a valid JPEG signature.`;
+    }
+  } else if (lower.endsWith(".zip") || lower.endsWith(".pptx") || lower.endsWith(".docx")) {
+    if (head[0] !== 0x50 || head[1] !== 0x4b) {
+      return `"${file.name}" does not have a valid ZIP/Office archive header.`;
+    }
+  } else if (lower.endsWith(".svg")) {
+    const svgSnippet = (await file.slice(0, 8192).text()).toLowerCase();
+    if (/<script\b|javascript:|on\w+\s*=/i.test(svgSnippet)) {
+      return `Security check rejected "${file.name}": active script content in SVG is not allowed.`;
+    }
+  }
+
+  return null;
+}
 
 interface FileUploaderProps {
   files: PendingUploadFile[];
@@ -52,7 +100,7 @@ interface FileUploaderProps {
 }
 
 export function FileUploader({ files, onChange, onError }: FileUploaderProps) {
-  const handleSelectFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
     if (selected.length === 0) return;
 
@@ -64,21 +112,14 @@ export function FileUploader({ files, onChange, onError }: FileUploaderProps) {
 
     const next: PendingUploadFile[] = [...files];
     for (const f of selected) {
-      const lower = f.name.toLowerCase();
-      const extValid = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
-      if (!extValid) {
-        onError(
-          `Unsupported file "${f.name}". Allowed: PPT/PPTX, PDF, DOC/DOCX, ZIP/RAR, TEX, TXT, PNG/JPG/WEBP/SVG.`
-        );
-        e.target.value = "";
-        return;
-      }
-      if (f.size > MAX_FILE_BYTES) {
-        onError(`"${f.name}" exceeds the 25 MB per-file limit.`);
+      const validationError = await validateUploadFileSignature(f);
+      if (validationError) {
+        onError(validationError);
         e.target.value = "";
         return;
       }
 
+      const lower = f.name.toLowerCase();
       let defaultCat: FileCategory = "reference_document";
       if (lower.endsWith(".ppt") || lower.endsWith(".pptx")) defaultCat = "college_ppt_template";
       else if (lower.endsWith(".zip") || lower.endsWith(".rar")) defaultCat = "source_code_zip";
@@ -123,7 +164,7 @@ export function FileUploader({ files, onChange, onError }: FileUploaderProps) {
           type="file"
           multiple
           className="hidden"
-          onChange={handleSelectFiles}
+          onChange={(evt) => void handleSelectFiles(evt)}
           accept={ALLOWED_EXTENSIONS.join(",")}
         />
       </label>

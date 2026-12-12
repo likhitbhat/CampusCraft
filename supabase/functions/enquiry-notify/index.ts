@@ -1,16 +1,34 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   buildClickToChatLink,
-  corsHeaders,
   EnquiryRecord,
   formatStudentConfirmationText,
+  getCorsHeaders,
+  isOriginAllowed,
   normalizePhoneNumber,
   sendMetaCloudApiMessage,
 } from "../_shared/whatsapp.ts";
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = getCorsHeaders(req);
+  const origin = req.headers.get("Origin");
+
+  if (!isOriginAllowed(origin)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed by CORS policy" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -35,8 +53,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const { enquiryId } = (await req.json()) as { enquiryId?: string };
-    if (!enquiryId) {
-      return new Response(JSON.stringify({ error: "enquiryId is required" }), {
+    if (!enquiryId || !/^CC-\d{4}-\d{3,}$/i.test(enquiryId.trim())) {
+      return new Response(JSON.stringify({ error: "Valid enquiryId is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -46,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const { data: enquiry, error: fetchErr } = await adminClient
       .from("enquiries")
       .select("*")
-      .eq("enquiry_id", enquiryId)
+      .eq("enquiry_id", enquiryId.trim().toUpperCase())
       .single();
 
     if (fetchErr || !enquiry) {
@@ -60,6 +78,15 @@ Deno.serve(async (req: Request) => {
     if (row.student_id !== user.id) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Cooldown guard: avoid duplicate WhatsApp dispatch if already notified within 60s
+    const sentAtStr = (row.whatsapp as { confirmationSentAt?: string })?.confirmationSentAt;
+    if (sentAtStr && Date.now() - new Date(sentAtStr).getTime() < 60_000) {
+      return new Response(JSON.stringify({ enquiry }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -165,7 +192,7 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (updateErr) {
-      return new Response(JSON.stringify({ error: updateErr.message }), {
+      return new Response(JSON.stringify({ error: "Failed to persist notification status" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -175,10 +202,10 @@ Deno.serve(async (req: Request) => {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Unexpected error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+  } catch {
+    return new Response(JSON.stringify({ error: "Unexpected notification service error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

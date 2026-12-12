@@ -7,8 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { getSupabaseErrorMessage } from "@/lib/supabase";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 export function AdminLoginPage() {
+  usePageMeta({
+    title: "Administrator Login | CampusCraft",
+    description: "Authorized administrator console login for CampusCraft.",
+    path: "/admin/login",
+    noIndex: true,
+  });
   const { signInWithPassword, logout } = useAuth();
   const navigate = useNavigate();
 

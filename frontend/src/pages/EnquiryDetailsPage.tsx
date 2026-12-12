@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowLeft, ChatText, DownloadSimple, FileText, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -35,6 +36,10 @@ export function EnquiryDetailsPage() {
   });
   const location = useLocation();
   const queryClient = useQueryClient();
+  const [actionNotice, setActionNotice] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const justSubmitted = Boolean(
     (location.state as { justSubmitted?: boolean } | null)?.justSubmitted
   );
@@ -59,13 +64,30 @@ export function EnquiryDetailsPage() {
   const submitDraftMutation = useMutation({
     mutationFn: async () => {
       if (!id) return;
-      await submitDraftEnquiry(id);
+      return submitDraftEnquiry(id);
     },
     onSuccess: () => {
+      setActionNotice({
+        type: "success",
+        text: "Draft submitted. Please confirm via WhatsApp below so our coordinator receives your enquiry.",
+      });
       void queryClient.invalidateQueries({ queryKey: ["enquiry", id] });
       void queryClient.invalidateQueries({ queryKey: ["my-enquiries"] });
     },
+    onError: (err) => {
+      setActionNotice({ type: "error", text: getSupabaseErrorMessage(err) });
+    },
   });
+
+  const handleDownload = async (fileId: string, originalName: string) => {
+    if (!enquiry) return;
+    setActionNotice(null);
+    try {
+      await downloadPrivateFile(enquiry, fileId, originalName);
+    } catch (err) {
+      setActionNotice({ type: "error", text: getSupabaseErrorMessage(err) });
+    }
+  };
 
   if (isLoading) {
     return <PageSkeleton />;
@@ -117,6 +139,8 @@ export function EnquiryDetailsPage() {
           Please complete your WhatsApp confirmation below so our coordinator receives your files.
         </Alert>
       )}
+
+      {actionNotice && <Alert variant={actionNotice.type}>{actionNotice.text}</Alert>}
 
       <WhatsAppConfirmationCard
         enquiry={enquiry}
@@ -255,9 +279,7 @@ export function EnquiryDetailsPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() =>
-                      void downloadPrivateFile(enquiry, file.fileId, file.originalName)
-                    }
+                    onClick={() => void handleDownload(file.fileId, file.originalName)}
                   >
                     <DownloadSimple size={14} />
                   </Button>
@@ -291,9 +313,7 @@ export function EnquiryDetailsPage() {
                   <Button
                     size="sm"
                     variant="accent"
-                    onClick={() =>
-                      void downloadPrivateFile(enquiry, file.fileId, file.originalName)
-                    }
+                    onClick={() => void handleDownload(file.fileId, file.originalName)}
                   >
                     <DownloadSimple size={14} />
                     <span>Download</span>

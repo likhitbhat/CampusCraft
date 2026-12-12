@@ -6,4 +6,4 @@ Disallow: /enquiries/
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://campuscraft.vercel.app/sitemap.xml
+Sitemap: https://campuscraft-puce.vercel.app/sitemap.xml

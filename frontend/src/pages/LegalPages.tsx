@@ -34,8 +34,14 @@ export function PrivacyPolicyPage() {
             assigned CampusCraft administrator can view or download your files.
           </p>
           <p>
-            No online payment details are collected or stored on this platform. You can contact
-            bhatlikhit297@gmail.com to request deletion of your stored enquiry files at any time.
+            No online payment details are collected or stored on this platform. You can contact{" "}
+            <a
+              href="mailto:bhatlikhit297@gmail.com"
+              className="font-medium text-[#8f6214] underline underline-offset-2 hover:text-[#1f1b16]"
+            >
+              bhatlikhit297@gmail.com
+            </a>{" "}
+            to request deletion of your stored enquiry files at any time.
           </p>
         </CardContent>
       </Card>

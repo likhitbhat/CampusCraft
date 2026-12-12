@@ -67,7 +67,15 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const payload = JSON.parse(rawBody) as MetaWebhookBody;
+  let payload: MetaWebhookBody;
+  try {
+    payload = JSON.parse(rawBody) as MetaWebhookBody;
+  } catch {
+    return new Response(JSON.stringify({ error: "Malformed JSON payload" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
   const adminClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
