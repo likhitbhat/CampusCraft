@@ -27,8 +27,8 @@ import { ServiceCategory } from "@/types";
 
 const faqs = [
   {
-    q: "Do I pay anything online when submitting my project enquiry?",
-    a: "No. CampusCraft does not collect any online payment on this website. You view starting price estimates, upload your requirements and templates, and confirm your enquiry on WhatsApp. Our coordinator contacts you personally to finalize pricing.",
+    q: "How do online payments work for standard vs custom project builds?",
+    a: "Fixed-price services (such as PPTs, reports, synopses, and abstracts) can be paid immediately online via UPI, GPay, PhonePe, cards, or netbanking through Razorpay during submission. For custom-priced Project Building requests, submit your requirements and files first — once our coordinator sets your quotation, a Pay Now button unlocks in your dashboard.",
   },
   {
     q: "How does the WhatsApp confirmation workflow operate?",
@@ -67,9 +67,9 @@ const benefits = [
   },
   {
     icon: ShieldCheck,
-    title: "Zero online payment risk",
+    title: "Verified online checkout",
     detail:
-      "Submit your enquiry free, confirm on WhatsApp when ready, and agree on the final quotation before work begins.",
+      "Pay fixed-price services immediately via UPI, cards, or netbanking with instant digital receipts and real-time tracking.",
   },
   {
     icon: FileCode,
@@ -254,8 +254,8 @@ export function HomePage() {
             <div className="flex items-center gap-2.5 pt-2 text-[13px] text-[#b3b6c2]">
               <CheckCircle size={16} className="shrink-0 text-[#d9aa5b]" />
               <span className="tabular">
-                Starting estimates from ₹50 with zero online payment. Confirmed on WhatsApp after
-                submission.
+                Starting estimates from ₹50 with secure Razorpay UPI/card checkout and instant admin
+                notifications.
               </span>
             </div>
           </div>
@@ -568,14 +568,14 @@ export function HomePage() {
           <div className="rounded-2xl border border-[#f4efe6]/10 bg-[#161923] p-8 sm:p-12 text-[#f4efe6] flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-3">
               <p className="font-mono text-xs text-[#d9aa5b] tabular">
-                Zero online payment required
+                UPI, Cards &amp; Custom Quotes Supported
               </p>
               <h2 className="font-display heading-3 text-[#f4efe6]">
-                Ready to submit your templates and review scope
+                Ready to submit your templates and get started
               </h2>
               <p className="body-3 text-[#b3b6c2]">
-                Submit your enquiry online, confirm on WhatsApp when ready, and finalize pricing
-                personally before any work begins.
+                Submit your project files online, pay seamlessly for standard packages or request a
+                custom quotation for full builds, and track deliverables live.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">

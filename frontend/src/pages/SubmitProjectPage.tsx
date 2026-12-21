@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle, Info, PaperPlaneTilt } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CheckCircle, CreditCard, Info, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FileUploader, PendingUploadFile } from "@/components/enquiry/FileUploader";
@@ -10,10 +10,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/context/AuthContext";
-import { createStudentEnquiry, fetchPublicServices } from "@/lib/dataService";
+import {
+  createPaymentOrder,
+  createStudentEnquiry,
+  fetchPublicServices,
+  verifyRazorpayPayment,
+} from "@/lib/dataService";
+import { openRazorpayCheckout } from "@/lib/razorpay";
 import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
-import { formatEstimateWithCustom, formatServicePrice } from "@/lib/utils";
+import { formatEstimateWithCustom, formatInr, formatServicePrice } from "@/lib/utils";
 
 const STEP_TITLES = [
   "Personal details",
@@ -142,6 +148,12 @@ export function SubmitProjectPage() {
     [selectedServices]
   );
 
+  const hasCustomService = useMemo(
+    () => selectedServices.some((s) => Boolean(s.isCustomPrice)),
+    [selectedServices]
+  );
+  const canPayImmediately = !hasCustomService && estimatedTotal > 0;
+
   const toggleService = (id: string) => {
     setSelectedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -198,7 +210,8 @@ export function SubmitProjectPage() {
     setStep((s) => Math.max(s - 1, 0));
   };
 
-  const handleSubmit = async (saveAsDraft: boolean) => {
+  const handleSubmit = async (mode: "draft" | "enquiry" | "pay_now") => {
+    const saveAsDraft = mode === "draft";
     if (!consentAccepted) {
       setError("Please accept the privacy and consent notice before submitting.");
       return;
@@ -226,6 +239,43 @@ export function SubmitProjectPage() {
       });
 
       sessionStorage.removeItem(draftStorageKey);
+
+      if (mode === "pay_now") {
+        try {
+          const order = await createPaymentOrder(enquiry.enquiryId);
+          const paymentRes = await openRazorpayCheckout({
+            keyId: order.keyId,
+            orderId: order.orderId,
+            amountPaise: order.amountPaise,
+            currency: order.currency,
+            enquiryId: order.enquiryId,
+            projectTitle: enquiry.projectInfo.projectTitle,
+            prefill: order.prefill,
+          });
+          const verified = await verifyRazorpayPayment({
+            enquiryId: order.enquiryId,
+            ...paymentRes,
+          });
+          navigate(`/enquiries/${enquiry.enquiryId}`, {
+            state: {
+              justSubmitted: true,
+              paymentSuccess: `Payment verified (${formatInr(
+                Math.round(order.amountPaise / 100)
+              )}, Receipt ${verified.receiptNumber}). Our coordinator has been notified.`,
+            },
+          });
+          return;
+        } catch (payErr) {
+          navigate(`/enquiries/${enquiry.enquiryId}`, {
+            state: {
+              justSubmitted: true,
+              paymentNotice: `${getSupabaseErrorMessage(payErr)} Your enquiry and uploaded files are saved safely — retry payment below whenever ready.`,
+            },
+          });
+          return;
+        }
+      }
+
       navigate(`/enquiries/${enquiry.enquiryId}`, {
         state: { justSubmitted: !saveAsDraft },
       });
@@ -553,15 +603,28 @@ export function SubmitProjectPage() {
                   ))}
                 </div>
                 <p className="text-xs text-[#7b7266] pt-1 tabular">
-                  Attached files: {files.length} file{files.length === 1 ? "" : "s"}. Zero online
-                  payment collected.
+                  Attached files: {files.length} file{files.length === 1 ? "" : "s"}.{" "}
+                  {canPayImmediately
+                    ? "Ready for secure online payment (UPI / Cards / Netbanking) or WhatsApp confirmation."
+                    : "Custom-priced items unlock online payment after coordinator quotation review."}
                 </p>
               </div>
 
-              <Alert variant="warning">
-                The displayed amount ({formatEstimateWithCustom(selectedServices, estimatedTotal)})
-                is an estimate only. Final pricing will be confirmed personally on WhatsApp after
-                reviewing your project requirements and templates.
+              <Alert variant={canPayImmediately ? "info" : "warning"}>
+                {canPayImmediately ? (
+                  <>
+                    You can submit and pay{" "}
+                    <strong className="font-mono">{formatInr(estimatedTotal)}</strong> immediately
+                    via Razorpay (UPI, GPay, Cards, Netbanking) for instant priority confirmation, or
+                    submit as an enquiry to confirm on WhatsApp first.
+                  </>
+                ) : (
+                  <>
+                    Your selection includes a custom-priced build (
+                    {formatEstimateWithCustom(selectedServices, estimatedTotal)}). Submit your
+                    files for review and pay online once our coordinator sets your quotation.
+                  </>
+                )}
               </Alert>
 
               <label className="flex items-start gap-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 text-xs text-[#5e554a] cursor-pointer">
@@ -613,19 +676,34 @@ export function SubmitProjectPage() {
                   type="button"
                   variant="outline"
                   disabled={submitting}
-                  onClick={() => handleSubmit(true)}
+                  onClick={() => handleSubmit("draft")}
                 >
                   Save as draft
                 </Button>
                 <Button
                   type="button"
-                  variant="navy"
+                  variant={canPayImmediately ? "outline" : "navy"}
                   disabled={submitting}
-                  onClick={() => handleSubmit(false)}
+                  onClick={() => handleSubmit("enquiry")}
                 >
                   <PaperPlaneTilt size={16} />
-                  <span>{submitting ? "Submitting" : "Submit enquiry"}</span>
+                  <span>{submitting ? "Submitting" : "Submit enquiry only"}</span>
                 </Button>
+                {canPayImmediately && (
+                  <Button
+                    type="button"
+                    variant="navy"
+                    disabled={submitting}
+                    onClick={() => handleSubmit("pay_now")}
+                  >
+                    <CreditCard size={16} />
+                    <span>
+                      {submitting
+                        ? "Processing..."
+                        : `Submit & pay ${formatInr(estimatedTotal)}`}
+                    </span>
+                  </Button>
+                )}
               </div>
             )}
           </div>

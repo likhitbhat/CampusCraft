@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Layout, ShieldCheck, SignOut } from "@phosphor-icons/react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { AdminNotificationBell } from "@/components/admin/AdminNotificationBell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -89,6 +90,7 @@ export function Navbar() {
                   {user.role === "admin" ? <ShieldCheck size={16} /> : <Layout size={16} />}
                   <span>{user.role === "admin" ? "Admin console" : "Dashboard"}</span>
                 </Link>
+                {user.role === "admin" && <AdminNotificationBell />}
                 {user.role === "student" && (
                   <Button asChild variant="accent" size="sm">
                     <Link to="/submit">Submit project</Link>
@@ -118,13 +120,15 @@ export function Navbar() {
             )}
           </div>
 
-          <button
-            type="button"
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#f4efe6] transition-colors duration-150 hover:bg-[#252a38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b] md:hidden cursor-pointer"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={open}
-          >
+          <div className="flex items-center gap-2 md:hidden">
+            {user?.role === "admin" && <AdminNotificationBell />}
+            <button
+              type="button"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#f4efe6] transition-colors duration-150 hover:bg-[#252a38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9aa5b] cursor-pointer"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={open}
+            >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             <span
               className={cn(
@@ -145,6 +149,7 @@ export function Navbar() {
               )}
             />
           </button>
+          </div>
         </div>
       </header>
 

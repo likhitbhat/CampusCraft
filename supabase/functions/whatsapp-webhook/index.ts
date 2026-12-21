@@ -1,11 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { dispatchAdminNotifications } from "../_shared/notifyAdmin.ts";
 import {
   buildClickToChatLink,
   EnquiryRecord,
   formatAdminConfirmedNotificationText,
-  normalizePhoneNumber,
+  formatEstimatedAmountLabel,
   phonesMatch,
-  sendMetaCloudApiMessage,
   verifyMetaWebhookSignature,
 } from "../_shared/whatsapp.ts";
 
@@ -25,8 +25,9 @@ interface MetaWebhookBody {
   }>;
 }
 
+const DEFAULT_APP_URL = "https://campuscraft-puce.vercel.app";
+
 Deno.serve(async (req: Request) => {
-  // 1. Meta Webhook Verification (GET)
   if (req.method === "GET") {
     const url = new URL(req.url);
     const mode = url.searchParams.get("hub.mode");
@@ -54,7 +55,6 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // 2. Meta HMAC-SHA256 Signature Check
   const rawBody = await req.text();
   const validSig = await verifyMetaWebhookSignature(
     rawBody,
@@ -76,6 +76,7 @@ Deno.serve(async (req: Request) => {
       headers: { "Content-Type": "application/json" },
     });
   }
+
   const adminClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -167,21 +168,40 @@ Deno.serve(async (req: Request) => {
         ) {
           const adminText = formatAdminConfirmedNotificationText(enquiryRow);
           const adminFallbackLink = buildClickToChatLink(adminPhone, adminText);
-          const notifyResult = await sendMetaCloudApiMessage({
-            to: normalizePhoneNumber(adminPhone),
-            type: "text",
-            text: { body: adminText },
+          const amountLabel = formatEstimatedAmountLabel(enquiryRow);
+          const serviceNames = enquiryRow.selected_services.map((s) => s.name).join(", ");
+
+          const { deliveries } = await dispatchAdminNotifications(adminClient, {
+            type: "whatsapp_confirmed",
+            enquiryId: enquiryRow.enquiry_id,
+            title: `WhatsApp Confirmed: ${enquiryRow.enquiry_id}`,
+            message: `${enquiryRow.personal_info.studentName} confirmed "${enquiryRow.project_info.projectTitle}" via WhatsApp webhook.`,
+            emailSubject: `[CampusCraft] WhatsApp Confirmed — ${enquiryRow.enquiry_id}`,
+            emailRows: [
+              { label: "Enquiry ID", value: enquiryRow.enquiry_id },
+              { label: "Student", value: enquiryRow.personal_info.studentName },
+              { label: "WhatsApp", value: enquiryRow.personal_info.whatsappNumber },
+              { label: "College / Dept", value: `${enquiryRow.personal_info.collegeName} (${enquiryRow.personal_info.department})` },
+              { label: "Project", value: enquiryRow.project_info.projectTitle },
+              { label: "Services", value: serviceNames },
+              { label: "Estimate", value: amountLabel },
+            ],
+            whatsappText: adminText,
+            adminCtaUrl: `${DEFAULT_APP_URL}/admin/enquiries?open=${enquiryRow.enquiry_id}`,
+            metadata: { confirmedByPhone: fromPhone, webhookMessageId: messageId },
           });
+
+          const waDelivery = deliveries.find((d) => d.channel === "whatsapp_admin");
+          const waSent = waDelivery?.status === "sent";
 
           const nextWhatsapp = {
             ...(enquiryRow.whatsapp || {}),
             confirmedAt: new Date().toISOString(),
             confirmedByPhone: fromPhone,
             webhookMessageId: messageId,
-            adminNotifiedAt: notifyResult.ok ? new Date().toISOString() : undefined,
-            adminMessageId: notifyResult.messageId,
+            adminNotifiedAt: waSent ? new Date().toISOString() : undefined,
+            adminMessageId: waDelivery?.providerMessageId,
             adminFallbackLink,
-            ...(notifyResult.error ? { lastError: notifyResult.error } : {}),
           };
 
           const nextHistory = [
@@ -206,7 +226,7 @@ Deno.serve(async (req: Request) => {
           processed.push({
             enquiryId: enquiryRow.enquiry_id,
             status: "Confirmed",
-            adminNotified: notifyResult.ok,
+            adminNotified: waSent,
           });
         }
       }

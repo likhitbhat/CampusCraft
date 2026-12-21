@@ -11,6 +11,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { validateUploadFileSignature } from "@/components/enquiry/FileUploader";
+import { PaymentStatusBadge } from "@/components/enquiry/PaymentStatusBadge";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ import {
   downloadPrivateFile,
   getAdminEnquiryDetail,
   listAdminEnquiries,
+  notifyStudentQuoteReady,
 } from "@/lib/dataService";
 import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -39,6 +41,13 @@ const FILTER_TABS = [
   { key: "contacted", label: "Contacted" },
   { key: "in_progress", label: "In progress" },
   { key: "completed", label: "Completed" },
+];
+
+const PAYMENT_FILTERS = [
+  { key: "all", label: "All payments" },
+  { key: "paid", label: "Paid" },
+  { key: "unpaid", label: "Unpaid / Pending" },
+  { key: "failed_refunded", label: "Failed / Refunded" },
 ];
 
 const ALL_STATUSES: EnquiryStatus[] = [
@@ -66,6 +75,7 @@ export function AdminEnquiriesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [statusFilter, setStatusFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -89,10 +99,11 @@ export function AdminEnquiriesPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const { data: enquiriesData, isLoading } = useQuery({
-    queryKey: ["admin-enquiries", statusFilter, debouncedSearch, page],
+    queryKey: ["admin-enquiries", statusFilter, paymentFilter, debouncedSearch, page],
     queryFn: () =>
       listAdminEnquiries({
         status: statusFilter,
+        paymentStatus: paymentFilter,
         search: debouncedSearch,
         page,
         limit: 20,
@@ -159,6 +170,43 @@ export function AdminEnquiriesPage() {
     },
   });
 
+  const notifyQuoteMutation = useMutation({
+    mutationFn: async () => {
+      if (!activeEnquiry) throw new Error("No enquiry loaded.");
+      const updated = await adminUpdateEnquiry(
+        activeEnquiry,
+        user?.name || "CampusCraft Admin",
+        {
+          status: editStatus,
+          adminNotes,
+          customQuote: customQuote === "" ? null : Number(customQuote),
+          finalQuote: finalQuote === "" ? null : Number(finalQuote),
+          quoteNotes,
+          ...(adminResponse.trim() ? { adminResponse: adminResponse.trim() } : {}),
+        }
+      );
+      const notify = await notifyStudentQuoteReady(updated.enquiryId);
+      return { updated, notify };
+    },
+    onSuccess: ({ notify }) => {
+      const channels = [
+        notify.notifiedEmail ? "Email" : null,
+        notify.notifiedWhatsapp ? "WhatsApp" : null,
+      ].filter(Boolean);
+      setFeedback(
+        channels.length > 0
+          ? `Quotation saved and payment link sent via ${channels.join(" & ")}.`
+          : "Quotation saved and unlocked on the student's dashboard for online payment."
+      );
+      void queryClient.invalidateQueries({ queryKey: ["admin-enquiries"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-enquiry-detail", selectedId] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
+    },
+    onError: (err) => {
+      setFeedback(getSupabaseErrorMessage(err));
+    },
+  });
+
   const commitSaveChanges = () => {
     setFeedback(null);
     updateMutation.mutate({
@@ -210,35 +258,58 @@ export function AdminEnquiriesPage() {
 
       {/* Filters & Search */}
       <Card>
-        <CardContent className="p-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-1.5">
-            {FILTER_TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => {
-                  setStatusFilter(tab.key);
-                  setPage(1);
-                }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                  statusFilter === tab.key
-                    ? "bg-[#1f1b16] text-[#f7f4ee]"
-                    : "bg-[#efe9df]/70 text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+        <CardContent className="p-4 space-y-3">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-1.5">
+              {FILTER_TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(tab.key);
+                    setPage(1);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                    statusFilter === tab.key
+                      ? "bg-[#1f1b16] text-[#f7f4ee]"
+                      : "bg-[#efe9df]/70 text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full lg:w-72">
+              <MagnifyingGlass size={16} className="absolute left-3 top-3 text-[#7b7266]" />
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search ID, receipt, name, phone"
+                className="pl-9"
+              />
+            </div>
           </div>
 
-          <div className="relative w-full lg:w-72">
-            <MagnifyingGlass size={16} className="absolute left-3 top-3 text-[#7b7266]" />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search"
-              className="pl-9"
-            />
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-[#1f1b16]/10 pt-3">
+            <span className="mr-1 font-mono text-[11px] text-[#7b7266]">Payment:</span>
+            {PAYMENT_FILTERS.map((pf) => (
+              <button
+                key={pf.key}
+                type="button"
+                onClick={() => {
+                  setPaymentFilter(pf.key);
+                  setPage(1);
+                }}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                  paymentFilter === pf.key
+                    ? "bg-[#8f6214] text-[#fdfbf7]"
+                    : "bg-[#efe9df]/60 text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+                }`}
+              >
+                {pf.label}
+              </button>
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -313,8 +384,11 @@ export function AdminEnquiriesPage() {
                           enq.pricing.estimatedTotal
                       )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 space-y-1.5">
                       <StatusBadge status={enq.status} />
+                      <div>
+                        <PaymentStatusBadge status={enq.paymentStatus} />
+                      </div>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <Button
@@ -368,6 +442,10 @@ export function AdminEnquiriesPage() {
                 <div className="flex flex-wrap items-center gap-3 pr-8">
                   <DialogTitle className="font-mono tabular">{activeEnquiry.enquiryId}</DialogTitle>
                   <StatusBadge status={activeEnquiry.status} />
+                  <PaymentStatusBadge status={activeEnquiry.paymentStatus} />
+                  {activeEnquiry.receiptNumber && (
+                    <Badge variant="default">Receipt {activeEnquiry.receiptNumber}</Badge>
+                  )}
                   {activeEnquiry.whatsapp.confirmedAt && (
                     <Badge variant="emerald">
                       WA confirmed {formatDateTime(activeEnquiry.whatsapp.confirmedAt)}
@@ -569,9 +647,19 @@ export function AdminEnquiriesPage() {
                   />
                 </div>
 
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   <Button type="button" variant="outline" onClick={closeDialog}>
                     Close
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={notifyQuoteMutation.isPending || updateMutation.isPending}
+                    onClick={() => notifyQuoteMutation.mutate()}
+                  >
+                    {notifyQuoteMutation.isPending
+                      ? "Sending quote..."
+                      : "Save & notify student to pay quote"}
                   </Button>
                   <Button type="submit" variant="navy" disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? "Saving" : "Save changes"}

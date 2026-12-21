@@ -69,7 +69,7 @@ export function PricingPage() {
           <p className="font-medium">Estimate and custom quotation notice</p>
           <p className="mt-0.5 text-[#5e554a]">
             {data?.pricingDisclaimer ||
-              "Displayed amounts are starting estimates only. Final pricing is confirmed personally after reviewing your project requirements. No online payment gateway is used."}
+              "Displayed amounts are starting estimates. Fixed-price services support immediate UPI/card checkout, while custom Project Building unlocks online payment after coordinator quote review."}
           </p>
         </div>
       </Alert>

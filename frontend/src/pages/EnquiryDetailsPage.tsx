@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ArrowLeft, ChatText, DownloadSimple, FileText, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { PaymentCheckoutCard } from "@/components/enquiry/PaymentCheckoutCard";
+import { PaymentStatusBadge } from "@/components/enquiry/PaymentStatusBadge";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { WhatsAppConfirmationCard } from "@/components/enquiry/WhatsAppConfirmationCard";
 import { Alert } from "@/components/ui/alert";
@@ -40,9 +42,14 @@ export function EnquiryDetailsPage() {
     type: "success" | "error";
     text: string;
   } | null>(null);
-  const justSubmitted = Boolean(
-    (location.state as { justSubmitted?: boolean } | null)?.justSubmitted
-  );
+  const locationState = location.state as {
+    justSubmitted?: boolean;
+    paymentSuccess?: string;
+    paymentNotice?: string;
+  } | null;
+  const justSubmitted = Boolean(locationState?.justSubmitted);
+  const paymentSuccessBanner = locationState?.paymentSuccess;
+  const paymentNoticeBanner = locationState?.paymentNotice;
 
   const { data: enquiry, isLoading, error } = useQuery({
     queryKey: ["enquiry", id],
@@ -117,6 +124,7 @@ export function EnquiryDetailsPage() {
               {enquiry.enquiryId}
             </h1>
             <StatusBadge status={enquiry.status} />
+            <PaymentStatusBadge status={enquiry.paymentStatus} />
           </div>
           <p className="mt-1 text-sm text-[#5e554a]">{enquiry.projectInfo.projectTitle}</p>
         </div>
@@ -133,14 +141,23 @@ export function EnquiryDetailsPage() {
         )}
       </div>
 
-      {justSubmitted && (
+      {paymentSuccessBanner && <Alert variant="success">{paymentSuccessBanner}</Alert>}
+
+      {paymentNoticeBanner && <Alert variant="warning">{paymentNoticeBanner}</Alert>}
+
+      {justSubmitted && !paymentSuccessBanner && (
         <Alert variant="success">
           Enquiry <span className="font-mono font-medium">{enquiry.enquiryId}</span> has been saved.
-          Please complete your WhatsApp confirmation below so our coordinator receives your files.
+          Complete online payment below or confirm via WhatsApp so our coordinator begins your work.
         </Alert>
       )}
 
       {actionNotice && <Alert variant={actionNotice.type}>{actionNotice.text}</Alert>}
+
+      <PaymentCheckoutCard
+        enquiry={enquiry}
+        onPaymentSuccess={(msg) => setActionNotice({ type: "success", text: msg })}
+      />
 
       <WhatsAppConfirmationCard
         enquiry={enquiry}

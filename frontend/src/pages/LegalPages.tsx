@@ -34,7 +34,9 @@ export function PrivacyPolicyPage() {
             assigned CampusCraft administrator can view or download your files.
           </p>
           <p>
-            No online payment details are collected or stored on this platform. You can contact{" "}
+            Online payments are processed securely through Razorpay (UPI, cards, and netbanking).
+            CampusCraft never stores raw card numbers, CVVs, or UPI PINs; only verified gateway
+            order/payment IDs and digital receipt numbers are retained. You can contact{" "}
             <a
               href="mailto:bhatlikhit297@gmail.com"
               className="font-medium text-[#8f6214] underline underline-offset-2 hover:text-[#1f1b16]"
@@ -78,6 +80,19 @@ export function TermsPage() {
             Submitting an enquiry places it in awaiting confirmation status. An enquiry is marked
             confirmed only after our webhook receives and verifies your confirmation message from
             your registered WhatsApp number.
+          </p>
+          <p>
+            Refund &amp; cancellation policy: Orders may be cancelled for a full refund before work
+            begins on your presentation, report, or build. Once drafting or implementation has
+            started, partial refunds or scope adjustments are handled directly by our coordinator via{" "}
+            <a
+              href="mailto:bhatlikhit297@gmail.com"
+              className="font-medium text-[#8f6214] underline underline-offset-2 hover:text-[#1f1b16]"
+            >
+              bhatlikhit297@gmail.com
+            </a>
+            . Approved refunds are processed back to the original Razorpay payment source within 5-7
+            business days.
           </p>
           <p>
             Students remain responsible for reviewing prepared presentations and reports against

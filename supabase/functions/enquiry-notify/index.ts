@@ -1,13 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { dispatchAdminNotifications } from "../_shared/notifyAdmin.ts";
 import {
   buildClickToChatLink,
   EnquiryRecord,
+  formatEstimatedAmountLabel,
   formatStudentConfirmationText,
   getCorsHeaders,
   isOriginAllowed,
   normalizePhoneNumber,
   sendMetaCloudApiMessage,
 } from "../_shared/whatsapp.ts";
+
+const DEFAULT_APP_URL = "https://campuscraft-puce.vercel.app";
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
@@ -82,8 +86,9 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Cooldown guard: avoid duplicate WhatsApp dispatch if already notified within 60s
-    const sentAtStr = (row.whatsapp as { confirmationSentAt?: string })?.confirmationSentAt;
+    // Cooldown guard: avoid duplicate notification dispatch within 60s
+    const sentAtStr = (row.whatsapp as { confirmationSentAt?: string; adminSubmitNotifiedAt?: string })
+      ?.adminSubmitNotifiedAt;
     if (sentAtStr && Date.now() - new Date(sentAtStr).getTime() < 60_000) {
       return new Response(JSON.stringify({ enquiry }), {
         status: 200,
@@ -123,7 +128,7 @@ Deno.serve(async (req: Request) => {
                     { type: "text", text: row.personal_info.studentName },
                     { type: "text", text: row.enquiry_id },
                     { type: "text", text: row.project_info.projectTitle },
-                    { type: "text", text: `₹${row.pricing.estimatedTotal.toLocaleString("en-IN")}` },
+                    { type: "text", text: formatEstimatedAmountLabel(row) },
                   ],
                 },
               ],
@@ -160,33 +165,68 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Dispatch multi-channel admin alert on new submission (only once per submission)
+    let adminSubmitNotifiedAt = (row.whatsapp as { adminSubmitNotifiedAt?: string })
+      ?.adminSubmitNotifiedAt;
+    if (!adminSubmitNotifiedAt) {
+      const serviceNames = row.selected_services.map((s) => s.name).join(", ");
+      const filesCount = Array.isArray(row.files) ? row.files.length : 0;
+      const amountLabel = formatEstimatedAmountLabel(row);
+
+      await dispatchAdminNotifications(adminClient, {
+        type: "enquiry_submitted",
+        enquiryId: row.enquiry_id,
+        title: `New Project Enquiry: ${row.enquiry_id}`,
+        message: `${row.personal_info.studentName} (${row.personal_info.collegeName}) submitted "${row.project_info.projectTitle}" (${amountLabel}).`,
+        emailSubject: `[CampusCraft] New Enquiry ${row.enquiry_id} — ${row.project_info.projectTitle}`,
+        emailRows: [
+          { label: "Enquiry ID", value: row.enquiry_id },
+          { label: "Student", value: row.personal_info.studentName },
+          { label: "WhatsApp", value: row.personal_info.whatsappNumber },
+          { label: "Email", value: row.personal_info.email },
+          { label: "College / Dept", value: `${row.personal_info.collegeName} (${row.personal_info.department})` },
+          { label: "Project", value: row.project_info.projectTitle },
+          { label: "Selected Services", value: serviceNames },
+          { label: "Estimate / Quote", value: amountLabel },
+          { label: "Uploaded Files", value: `${filesCount} file(s)` },
+        ],
+        whatsappText: [
+          `NEW ENQUIRY SUBMITTED (${row.enquiry_id})`,
+          `Student: ${row.personal_info.studentName} (${row.personal_info.whatsappNumber})`,
+          `College: ${row.personal_info.collegeName}`,
+          `Project: ${row.project_info.projectTitle}`,
+          `Services: ${serviceNames}`,
+          `Estimate: ${amountLabel}`,
+          `Files: ${filesCount}`,
+          `Open admin: ${DEFAULT_APP_URL}/admin/enquiries?open=${row.enquiry_id}`,
+        ].join("\n"),
+        adminCtaUrl: `${DEFAULT_APP_URL}/admin/enquiries?open=${row.enquiry_id}`,
+        metadata: {
+          servicesCount: row.selected_services.length,
+          filesCount,
+          estimatedTotal: row.pricing.estimatedTotal,
+          hasCustomPrice: row.selected_services.some((s) => s.isCustomPrice),
+        },
+      });
+
+      adminSubmitNotifiedAt = new Date().toISOString();
+    }
+
     const updatedWhatsapp = {
       ...(row.whatsapp || {}),
       deliveryMode,
       confirmationSent,
       confirmationSentAt: confirmationSent ? new Date().toISOString() : undefined,
+      adminSubmitNotifiedAt,
       messageId,
       fallbackLink,
       lastError,
       linkOpenedCount: Number((row.whatsapp as { linkOpenedCount?: number })?.linkOpenedCount || 0),
     };
 
-    const nextHistory = [
-      ...(row.status_history || []),
-      {
-        status: "Awaiting WhatsApp Confirmation",
-        note:
-          deliveryMode === "cloud_api"
-            ? "Automated WhatsApp confirmation request sent via Meta Cloud API"
-            : "WhatsApp click-to-chat confirmation link ready (awaiting verified confirmation)",
-        updatedByRole: "system",
-        updatedAt: new Date().toISOString(),
-      },
-    ];
-
     const { data: updated, error: updateErr } = await adminClient
       .from("enquiries")
-      .update({ whatsapp: updatedWhatsapp, status_history: nextHistory })
+      .update({ whatsapp: updatedWhatsapp })
       .eq("enquiry_id", row.enquiry_id)
       .select("*")
       .single();

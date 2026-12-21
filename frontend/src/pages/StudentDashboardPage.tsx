@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Download, FilePlus, WhatsappLogo } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { PaymentStatusBadge } from "@/components/enquiry/PaymentStatusBadge";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +110,7 @@ export function StudentDashboardPage() {
                         {enq.enquiryId}
                       </span>
                       <StatusBadge status={enq.status} />
+                      <PaymentStatusBadge status={enq.paymentStatus} />
                       <span className="text-xs text-[#7b7266] tabular">
                         Submitted {formatDate(enq.createdAt)}
                       </span>
@@ -179,8 +181,12 @@ export function StudentDashboardPage() {
                         )}
                       </p>
                     </div>
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={`/enquiries/${enq.enquiryId}`}>View details</Link>
+                    <Button asChild variant={enq.paymentStatus !== "paid" ? "navy" : "outline"} size="sm">
+                      <Link to={`/enquiries/${enq.enquiryId}`}>
+                        {enq.paymentStatus === "paid"
+                          ? "View details & receipt"
+                          : "View details / Pay online"}
+                      </Link>
                     </Button>
                   </div>
                 </div>

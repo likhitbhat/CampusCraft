@@ -7,9 +7,9 @@ const steps = [
   "Visit CampusCraft and explore available documentation services and starting prices.",
   "Select one or more services (PPTs, Project/Internship Reports, Synopsis, Abstract, UML Diagrams, or Project Building).",
   "Complete the multi-step submission form and upload your college templates, drafts, or source code ZIP.",
-  "Review your dynamically calculated estimated service price (no online payment gateway).",
+  "Review your dynamically calculated service price — fixed-price orders support instant Razorpay UPI/card checkout.",
   "Submit your enquiry so CampusCraft generates a unique Enquiry ID (such as CC-2026-001) and stores your files privately.",
-  "Receive an automated WhatsApp confirmation message with your Enquiry ID, services, and estimate.",
+  "Pay immediately online (or request a custom quotation for Project Building, or confirm via WhatsApp).",
   "Confirm your enquiry via WhatsApp. Only a verified WhatsApp webhook confirmation marks it Confirmed.",
   "Once confirmed, our administrator immediately receives a complete WhatsApp alert.",
   "Our coordinator personally contacts you on WhatsApp or phone to discuss requirements and finalize pricing.",
@@ -67,7 +67,10 @@ export function HowItWorksPage() {
 
       <div className="flex items-center gap-2 text-xs text-[#7b7266]">
         <CheckCircle size={16} className="text-[#8f6214]" />
-        <span>MVP policy: No online payment gateway is integrated on this platform.</span>
+        <span>
+          Online payments are verified server-side via Razorpay HMAC signatures and webhooks before
+          issuing digital receipts.
+        </span>
       </div>
     </div>
   );

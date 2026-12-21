@@ -48,6 +48,14 @@ export type EnquiryStatus =
   | "Completed"
   | "Cancelled";
 
+export type PaymentStatus =
+  | "unpaid"
+  | "pending"
+  | "paid"
+  | "partially_paid"
+  | "failed"
+  | "refunded";
+
 export type FileCategory =
   | "college_ppt_template"
   | "latex_zip_template"
@@ -71,6 +79,40 @@ export interface UploadedFileItem {
   storageProvider: "local" | "supabase" | "cloudinary";
   uploadedAt: string;
   notes?: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  enquiryId: string;
+  studentId: string;
+  gateway: "razorpay";
+  razorpayOrderId: string;
+  razorpayPaymentId?: string;
+  amountPaise: number;
+  currency: string;
+  status: "created" | "authorized" | "captured" | "failed" | "refunded";
+  method?: "upi" | "card" | "netbanking" | "wallet";
+  receiptNumber?: string;
+  errorReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminNotification {
+  id: string;
+  type:
+    | "payment_captured"
+    | "payment_failed"
+    | "enquiry_submitted"
+    | "contact_message"
+    | "whatsapp_confirmed";
+  enquiryId?: string | null;
+  title: string;
+  message: string;
+  metadata: Record<string, unknown>;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
 }
 
 export interface Enquiry {
@@ -110,6 +152,11 @@ export interface Enquiry {
     currency: string;
     quoteNotes?: string;
   };
+  paymentStatus: PaymentStatus;
+  payableAmountPaise: number;
+  paidAmountPaise: number;
+  paymentVerifiedAt?: string;
+  receiptNumber?: string;
   files: UploadedFileItem[];
   deliveredFiles: UploadedFileItem[];
   status: EnquiryStatus;
@@ -153,4 +200,9 @@ export interface AdminAnalytics {
   activeProjects: number;
   completedProjects: number;
   estimatedBusinessValue: number;
+  verifiedRevenueInr: number;
+  pendingPaymentsInr: number;
+  paidOrdersCount: number;
+  failedOrRefundedCount: number;
+  unreadAdminNotifications: number;
 }

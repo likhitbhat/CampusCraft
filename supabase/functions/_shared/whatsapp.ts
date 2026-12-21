@@ -1,3 +1,5 @@
+import { computeHmacSha256Hex, timingSafeEqual } from "./crypto.ts";
+
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://campuscraft-puce.vercel.app",
   "http://localhost:5173",
@@ -38,9 +40,16 @@ export interface SelectedServiceRow {
 }
 
 export interface EnquiryRecord {
+  id?: string;
   enquiry_id: string;
   student_id: string;
   status: string;
+  payment_status?: string;
+  payable_amount_paise?: number;
+  paid_amount_paise?: number;
+  payment_verified_at?: string | null;
+  receipt_number?: string | null;
+  files?: Array<Record<string, unknown>>;
   personal_info: {
     studentName: string;
     whatsappNumber: string;
@@ -57,7 +66,10 @@ export interface EnquiryRecord {
   selected_services: SelectedServiceRow[];
   pricing: {
     estimatedTotal: number;
+    customQuote?: number;
+    finalQuote?: number;
     currency: string;
+    quoteNotes?: string;
   };
   whatsapp: Record<string, unknown>;
   status_history: Array<Record<string, unknown>>;
@@ -88,6 +100,10 @@ function formatCurrencyInr(amount: number): string {
 
 export function formatEstimatedAmountLabel(enquiry: EnquiryRecord): string {
   const hasCustom = enquiry.selected_services.some((s) => s.isCustomPrice);
+  const resolvedQuote = enquiry.pricing.finalQuote ?? enquiry.pricing.customQuote;
+  if (resolvedQuote && resolvedQuote > 0) {
+    return formatCurrencyInr(resolvedQuote);
+  }
   if (hasCustom && enquiry.pricing.estimatedTotal === 0) {
     return "Price based on project (Custom Quote)";
   }
@@ -194,31 +210,10 @@ export async function verifyMetaWebhookSignature(
   signatureHeader: string | null
 ): Promise<boolean> {
   const appSecret = Deno.env.get("WHATSAPP_APP_SECRET") || "";
-  if (!appSecret) {
-    return false;
-  }
-  if (!signatureHeader || !signatureHeader.startsWith("sha256=")) {
+  if (!appSecret || !signatureHeader || !signatureHeader.startsWith("sha256=")) {
     return false;
   }
 
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(appSecret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(rawBody));
-  const expectedHex = Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-  const expected = `sha256=${expectedHex}`;
-
-  if (expected.length !== signatureHeader.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) {
-    diff |= expected.charCodeAt(i) ^ signatureHeader.charCodeAt(i);
-  }
-  return diff === 0;
+  const expectedHex = await computeHmacSha256Hex(appSecret, rawBody);
+  return timingSafeEqual(`sha256=${expectedHex}`, signatureHeader.trim());
 }

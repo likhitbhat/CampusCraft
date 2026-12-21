@@ -2,9 +2,12 @@ import { FALLBACK_SERVICES } from "@/lib/fallbackServices";
 import { requireSupabase, supabase, WHATSAPP_BUSINESS_NUMBER } from "@/lib/supabase";
 import {
   AdminAnalytics,
+  AdminNotification,
   Enquiry,
   EnquiryStatus,
   FileCategory,
+  PaymentStatus,
+  PaymentTransaction,
   ServiceCategory,
   ServiceItem,
   UploadedFileItem,
@@ -14,7 +17,7 @@ import {
 export const PRIVATE_STORAGE_BUCKET = "campuscraft-private";
 
 export const PRICING_DISCLAIMER =
-  "Displayed amounts are starting estimates only. Final pricing is confirmed personally after reviewing your project requirements. No online payment gateway is used.";
+  "Displayed amounts are starting estimates. Fixed-price services can be paid online via UPI, cards, or netbanking; custom-priced builds (such as Project Building) unlock online payment once our coordinator reviews scope and shares your quotation.";
 
 interface DbProfileRow {
   id: string;
@@ -53,6 +56,11 @@ interface DbEnquiryRow {
   project_info: Enquiry["projectInfo"];
   selected_services: Enquiry["selectedServices"];
   pricing: Enquiry["pricing"];
+  payment_status?: PaymentStatus;
+  payable_amount_paise?: number;
+  paid_amount_paise?: number;
+  payment_verified_at?: string | null;
+  receipt_number?: string | null;
   files: UploadedFileItem[];
   delivered_files: UploadedFileItem[];
   status: EnquiryStatus;
@@ -63,6 +71,52 @@ interface DbEnquiryRow {
   status_history?: Enquiry["statusHistory"];
   created_at: string;
   updated_at: string;
+}
+
+interface DbPaymentTxRow {
+  id: string;
+  enquiry_id: string;
+  student_id: string;
+  gateway: "razorpay";
+  razorpay_order_id: string;
+  razorpay_payment_id?: string | null;
+  amount_paise: number;
+  currency: string;
+  status: PaymentTransaction["status"];
+  method?: PaymentTransaction["method"] | null;
+  receipt_number?: string | null;
+  error_reason?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface DbAdminNotificationRow {
+  id: string;
+  type: AdminNotification["type"];
+  enquiry_id?: string | null;
+  title: string;
+  message: string;
+  metadata?: Record<string, unknown>;
+  is_read: boolean;
+  read_at?: string | null;
+  created_at: string;
+}
+
+async function extractEdgeFunctionError(error: unknown, fallback: string): Promise<string> {
+  if (error && typeof error === "object" && "context" in error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === "function") {
+      try {
+        const parsed = (await ctx.json()) as { error?: string; message?: string };
+        if (parsed?.error) return parsed.error;
+        if (parsed?.message) return parsed.message;
+      } catch {
+        // Ignore body parse issues
+      }
+    }
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
 }
 
 export function mapProfileRow(row: DbProfileRow): User {
@@ -124,6 +178,13 @@ export function mapEnquiryRow(row: DbEnquiryRow): Enquiry {
     lastError: row.whatsapp?.lastError,
   };
 
+  const fallbackPaise = Math.max(
+    0,
+    Math.round(
+      (row.pricing?.finalQuote ?? row.pricing?.customQuote ?? row.pricing?.estimatedTotal ?? 0) * 100
+    )
+  );
+
   return {
     _id: row.id,
     enquiryId: row.enquiry_id,
@@ -132,6 +193,11 @@ export function mapEnquiryRow(row: DbEnquiryRow): Enquiry {
     projectInfo: row.project_info,
     selectedServices: Array.isArray(row.selected_services) ? row.selected_services : [],
     pricing: row.pricing,
+    paymentStatus: row.payment_status || "unpaid",
+    payableAmountPaise: Number(row.payable_amount_paise ?? fallbackPaise),
+    paidAmountPaise: Number(row.paid_amount_paise ?? 0),
+    paymentVerifiedAt: row.payment_verified_at || undefined,
+    receiptNumber: row.receipt_number || undefined,
     files: Array.isArray(row.files) ? row.files : [],
     deliveredFiles: Array.isArray(row.delivered_files) ? row.delivered_files : [],
     status: row.status,
@@ -142,6 +208,39 @@ export function mapEnquiryRow(row: DbEnquiryRow): Enquiry {
     statusHistory: Array.isArray(row.status_history) ? row.status_history : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function mapPaymentTxRow(row: DbPaymentTxRow): PaymentTransaction {
+  return {
+    id: row.id,
+    enquiryId: row.enquiry_id,
+    studentId: row.student_id,
+    gateway: row.gateway,
+    razorpayOrderId: row.razorpay_order_id,
+    razorpayPaymentId: row.razorpay_payment_id || undefined,
+    amountPaise: row.amount_paise,
+    currency: row.currency,
+    status: row.status,
+    method: row.method || undefined,
+    receiptNumber: row.receipt_number || undefined,
+    errorReason: row.error_reason || undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function mapAdminNotificationRow(row: DbAdminNotificationRow): AdminNotification {
+  return {
+    id: row.id,
+    type: row.type,
+    enquiryId: row.enquiry_id || null,
+    title: row.title,
+    message: row.message,
+    metadata: row.metadata || {},
+    isRead: row.is_read,
+    readAt: row.read_at || null,
+    createdAt: row.created_at,
   };
 }
 
@@ -212,16 +311,26 @@ export async function submitContactMessage(payload: {
     throw new Error("Message must be between 5 and 4000 characters.");
   }
 
-  const { error } = await client.from("contact_messages").insert({
-    name,
-    email,
-    whatsapp_number: payload.whatsappNumber?.trim() || "",
-    subject,
-    message,
+  const { data, error } = await client.functions.invoke("contact-notify", {
+    body: {
+      name,
+      email,
+      whatsappNumber: payload.whatsappNumber?.trim() || "",
+      subject,
+      message,
+    },
   });
-  if (error) throw new Error(error.message);
+
+  if (error) {
+    throw new Error(
+      await extractEdgeFunctionError(error, "Unable to submit contact message right now.")
+    );
+  }
+
   return {
-    message: "Message sent. Our coordinator will reply to your email or WhatsApp shortly.",
+    message:
+      (data as { message?: string } | null)?.message ||
+      "Message sent. Our coordinator will reply to your email or WhatsApp shortly.",
   };
 }
 
@@ -256,7 +365,6 @@ export async function createStudentEnquiry(params: {
 
   let currentRow = createdRow as DbEnquiryRow;
 
-  // Upload files sequentially to private Supabase bucket
   if (params.files.length > 0) {
     const uploadedMeta: UploadedFileItem[] = [];
     for (let i = 0; i < params.files.length; i++) {
@@ -309,7 +417,7 @@ export async function createStudentEnquiry(params: {
         currentRow = (notifyData as { enquiry: DbEnquiryRow }).enquiry;
       }
     } catch {
-      // Edge function optional in pre-deployment setup; fallback click-to-chat link still computed cleanly
+      // Fallback link still available
     }
   }
 
@@ -357,7 +465,7 @@ export async function submitDraftEnquiry(enquiryId: string): Promise<Enquiry> {
       row = (notifyData as { enquiry: DbEnquiryRow }).enquiry;
     }
   } catch {
-    // Fallback link stays active even if Edge Function is not yet deployed
+    // Fallback link stays active
   }
 
   return mapEnquiryRow(row);
@@ -370,6 +478,90 @@ export async function recordWhatsappOpened(enquiryId: string): Promise<Enquiry> 
   });
   if (error || !data) throw new Error(error?.message || "Could not record WhatsApp click.");
   return mapEnquiryRow(data as DbEnquiryRow);
+}
+
+// ---------------------------------------------------------------------------
+// Online Payment (Razorpay Edge Functions + Transaction Ledger)
+// ---------------------------------------------------------------------------
+export async function createPaymentOrder(enquiryId: string): Promise<{
+  orderId: string;
+  amountPaise: number;
+  currency: string;
+  keyId: string;
+  enquiryId: string;
+  prefill: { name?: string; email?: string; contact?: string };
+}> {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke("create-payment-order", {
+    body: { enquiryId },
+  });
+
+  if (error) {
+    throw new Error(
+      await extractEdgeFunctionError(error, "Unable to initiate online payment order.")
+    );
+  }
+  if (!data || typeof data !== "object" || !("orderId" in data)) {
+    throw new Error("Invalid payment order response from server.");
+  }
+
+  return data as {
+    orderId: string;
+    amountPaise: number;
+    currency: string;
+    keyId: string;
+    enquiryId: string;
+    prefill: { name?: string; email?: string; contact?: string };
+  };
+}
+
+export async function verifyRazorpayPayment(payload: {
+  enquiryId: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}): Promise<{ verified: boolean; receiptNumber: string; paymentId: string; enquiry: Enquiry }> {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke("verify-payment", {
+    body: payload,
+  });
+
+  if (error) {
+    throw new Error(
+      await extractEdgeFunctionError(
+        error,
+        "Payment verification could not be completed. If debited, webhook verification will sync automatically."
+      )
+    );
+  }
+
+  const parsed = data as {
+    verified: boolean;
+    receiptNumber: string;
+    paymentId: string;
+    enquiry: DbEnquiryRow;
+  };
+
+  return {
+    verified: Boolean(parsed.verified),
+    receiptNumber: parsed.receiptNumber,
+    paymentId: parsed.paymentId,
+    enquiry: mapEnquiryRow(parsed.enquiry),
+  };
+}
+
+export async function listEnquiryPaymentTransactions(
+  enquiryId: string
+): Promise<PaymentTransaction[]> {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("payment_transactions")
+    .select("*")
+    .eq("enquiry_id", enquiryId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return ((data as DbPaymentTxRow[]) ?? []).map(mapPaymentTxRow);
 }
 
 export async function downloadPrivateFile(
@@ -405,7 +597,7 @@ export async function downloadPrivateFile(
 }
 
 // ---------------------------------------------------------------------------
-// Admin Console Operations
+// Admin Console Operations & Notifications
 // ---------------------------------------------------------------------------
 export async function fetchAdminAnalytics(): Promise<AdminAnalytics> {
   const client = requireSupabase();
@@ -414,8 +606,53 @@ export async function fetchAdminAnalytics(): Promise<AdminAnalytics> {
   return data as AdminAnalytics;
 }
 
+export async function listAdminNotifications(limit = 30): Promise<AdminNotification[]> {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("admin_notifications")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  return ((data as DbAdminNotificationRow[]) ?? []).map(mapAdminNotificationRow);
+}
+
+export async function markAdminNotificationRead(id: string): Promise<void> {
+  const client = requireSupabase();
+  const { error } = await client
+    .from("admin_notifications")
+    .update({ is_read: true, read_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function markAllAdminNotificationsRead(): Promise<void> {
+  const client = requireSupabase();
+  const { error } = await client
+    .from("admin_notifications")
+    .update({ is_read: true, read_at: new Date().toISOString() })
+    .eq("is_read", false);
+  if (error) throw new Error(error.message);
+}
+
+export async function notifyStudentQuoteReady(enquiryId: string): Promise<{
+  notifiedEmail: boolean;
+  notifiedWhatsapp: boolean;
+}> {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke("quote-notify", {
+    body: { enquiryId },
+  });
+  if (error) {
+    throw new Error(await extractEdgeFunctionError(error, "Could not notify student of quotation."));
+  }
+  return data as { notifiedEmail: boolean; notifiedWhatsapp: boolean };
+}
+
 export async function listAdminEnquiries(params: {
   status: string;
+  paymentStatus?: string;
   search: string;
   page: number;
   limit: number;
@@ -446,10 +683,20 @@ export async function listAdminEnquiries(params: {
     }
   }
 
+  if (params.paymentStatus && params.paymentStatus !== "all") {
+    if (params.paymentStatus === "failed_refunded") {
+      query = query.in("payment_status", ["failed", "refunded"]);
+    } else if (params.paymentStatus === "unpaid") {
+      query = query.in("payment_status", ["unpaid", "pending"]);
+    } else {
+      query = query.eq("payment_status", params.paymentStatus);
+    }
+  }
+
   const cleanSearch = params.search.trim().replace(/[,%()]/g, "");
   if (cleanSearch) {
     query = query.or(
-      `enquiry_id.ilike.%${cleanSearch}%,personal_info->>studentName.ilike.%${cleanSearch}%,personal_info->>whatsappNumber.ilike.%${cleanSearch}%,project_info->>projectTitle.ilike.%${cleanSearch}%`
+      `enquiry_id.ilike.%${cleanSearch}%,receipt_number.ilike.%${cleanSearch}%,personal_info->>studentName.ilike.%${cleanSearch}%,personal_info->>whatsappNumber.ilike.%${cleanSearch}%,project_info->>projectTitle.ilike.%${cleanSearch}%`
     );
   }
 
