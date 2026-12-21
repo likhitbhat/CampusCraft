@@ -438,7 +438,7 @@ export async function finalizeVerifiedPayment(
   const payablePaise = Math.max(Number(enquiry.payable_amount_paise || 0), params.amountPaise);
   const nextPaymentStatus = newPaidPaise >= payablePaise ? "paid" : "partially_paid";
 
-  const promotableStatuses = ["Draft", "Submitted", "Awaiting WhatsApp Confirmation"];
+  const promotableStatuses = ["Draft", "Submitted"];
   const nextEnquiryStatus = promotableStatuses.includes(enquiry.status)
     ? "Confirmed"
     : enquiry.status;

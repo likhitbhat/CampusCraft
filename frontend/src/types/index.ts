@@ -40,7 +40,6 @@ export interface ServiceItem {
 export type EnquiryStatus =
   | "Draft"
   | "Submitted"
-  | "Awaiting WhatsApp Confirmation"
   | "Confirmed"
   | "Under Review"
   | "Contacted"
@@ -160,18 +159,8 @@ export interface Enquiry {
   files: UploadedFileItem[];
   deliveredFiles: UploadedFileItem[];
   status: EnquiryStatus;
-  whatsapp: {
-    confirmationSent: boolean;
-    confirmationSentAt?: string;
-    deliveryMode: "cloud_api" | "click_to_chat_fallback" | "not_sent";
-    messageId?: string;
-    fallbackLink?: string;
-    linkOpenedAt?: string;
-    linkOpenedCount: number;
-    confirmedAt?: string;
-    confirmedByPhone?: string;
-    adminNotifiedAt?: string;
-    adminFallbackLink?: string;
+  whatsapp?: {
+    adminSubmitNotifiedAt?: string;
     lastError?: string;
   };
   adminNotes?: string;

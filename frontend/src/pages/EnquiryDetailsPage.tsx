@@ -5,7 +5,6 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { PaymentCheckoutCard } from "@/components/enquiry/PaymentCheckoutCard";
 import { PaymentStatusBadge } from "@/components/enquiry/PaymentStatusBadge";
 import { StatusBadge } from "@/components/enquiry/StatusBadge";
-import { WhatsAppConfirmationCard } from "@/components/enquiry/WhatsAppConfirmationCard";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,6 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import {
   downloadPrivateFile,
   getStudentEnquiryById,
-  recordWhatsappOpened,
   submitDraftEnquiry,
 } from "@/lib/dataService";
 import { getSupabaseErrorMessage } from "@/lib/supabase";
@@ -32,7 +30,7 @@ export function EnquiryDetailsPage() {
   const { id } = useParams<{ id: string }>();
   usePageMeta({
     title: `${id || "Enquiry"} Details | CampusCraft`,
-    description: "Inspect project specifications, WhatsApp confirmation status, and files.",
+    description: "Inspect project specifications, online payment status, receipt, and deliverables.",
     path: `/enquiries/${id || ""}`,
     noIndex: true,
   });
@@ -58,16 +56,6 @@ export function EnquiryDetailsPage() {
     refetchInterval: 15000,
   });
 
-  const trackOpenedMutation = useMutation({
-    mutationFn: async () => {
-      if (!id) return;
-      await recordWhatsappOpened(id);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["enquiry", id] });
-    },
-  });
-
   const submitDraftMutation = useMutation({
     mutationFn: async () => {
       if (!id) return;
@@ -76,7 +64,7 @@ export function EnquiryDetailsPage() {
     onSuccess: () => {
       setActionNotice({
         type: "success",
-        text: "Draft submitted. Please confirm via WhatsApp below so our coordinator receives your enquiry.",
+        text: "Draft submitted and our coordinator has been notified. You can complete online payment below.",
       });
       void queryClient.invalidateQueries({ queryKey: ["enquiry", id] });
       void queryClient.invalidateQueries({ queryKey: ["my-enquiries"] });
@@ -147,8 +135,9 @@ export function EnquiryDetailsPage() {
 
       {justSubmitted && !paymentSuccessBanner && (
         <Alert variant="success">
-          Enquiry <span className="font-mono font-medium">{enquiry.enquiryId}</span> has been saved.
-          Complete online payment below or confirm via WhatsApp so our coordinator begins your work.
+          Enquiry <span className="font-mono font-medium">{enquiry.enquiryId}</span> has been saved
+          and our administrator has been notified. Complete online payment below (or await your
+          custom quotation).
         </Alert>
       )}
 
@@ -157,11 +146,6 @@ export function EnquiryDetailsPage() {
       <PaymentCheckoutCard
         enquiry={enquiry}
         onPaymentSuccess={(msg) => setActionNotice({ type: "success", text: msg })}
-      />
-
-      <WhatsAppConfirmationCard
-        enquiry={enquiry}
-        onLinkOpened={() => trackOpenedMutation.mutate()}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -354,7 +338,7 @@ export function EnquiryDetailsPage() {
           <CardContent className="space-y-3">
             {enquiry.adminResponses.length === 0 ? (
               <p className="text-sm text-[#7b7266]">
-                No coordinator messages yet. Once confirmed on WhatsApp, updates appear here.
+                No coordinator messages yet. Updates from our team will appear here.
               </p>
             ) : (
               enquiry.adminResponses.map((resp, idx) => (

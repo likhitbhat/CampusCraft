@@ -293,8 +293,8 @@ export function SubmitProjectPage() {
         <p className="font-mono text-xs text-[#8f6214] tabular">Project submission desk</p>
         <h1 className="font-display heading-2 text-[#1f1b16]">Submit your project</h1>
         <p className="body-6 text-[#5e554a]">
-          Fill in your project requirements, attach college templates, review your starting
-          estimate, and confirm on WhatsApp.
+          Fill in your project requirements, attach college templates, review pricing, and submit
+          or pay securely online.
         </p>
       </div>
 
@@ -605,7 +605,7 @@ export function SubmitProjectPage() {
                 <p className="text-xs text-[#7b7266] pt-1 tabular">
                   Attached files: {files.length} file{files.length === 1 ? "" : "s"}.{" "}
                   {canPayImmediately
-                    ? "Ready for secure online payment (UPI / Cards / Netbanking) or WhatsApp confirmation."
+                    ? "Ready for secure online payment (UPI / Cards / Netbanking)."
                     : "Custom-priced items unlock online payment after coordinator quotation review."}
                 </p>
               </div>
@@ -613,10 +613,9 @@ export function SubmitProjectPage() {
               <Alert variant={canPayImmediately ? "info" : "warning"}>
                 {canPayImmediately ? (
                   <>
-                    You can submit and pay{" "}
-                    <strong className="font-mono">{formatInr(estimatedTotal)}</strong> immediately
-                    via Razorpay (UPI, GPay, Cards, Netbanking) for instant priority confirmation, or
-                    submit as an enquiry to confirm on WhatsApp first.
+                    Pay <strong className="font-mono">{formatInr(estimatedTotal)}</strong>{" "}
+                    immediately via Razorpay (UPI, GPay, Cards, Netbanking) for instant priority
+                    confirmation, or submit your enquiry now and pay later from your dashboard.
                   </>
                 ) : (
                   <>
@@ -636,9 +635,9 @@ export function SubmitProjectPage() {
                 />
                 <span>
                   I confirm that the uploaded templates and project details are accurate, and I
-                  consent to CampusCraft contacting me on WhatsApp (
+                  consent to CampusCraft contacting me via email or phone/WhatsApp (
                   <strong className="font-mono text-[#1f1b16]">{personalInfo.whatsappNumber}</strong>)
-                  to confirm and process this enquiry.
+                  regarding this project and its deliverables.
                 </span>
               </label>
 

@@ -31,8 +31,8 @@ const faqs = [
     a: "Fixed-price services (such as PPTs, reports, synopses, and abstracts) can be paid immediately online via UPI, GPay, PhonePe, cards, or netbanking through Razorpay during submission. For custom-priced Project Building requests, submit your requirements and files first — once our coordinator sets your quotation, a Pay Now button unlocks in your dashboard.",
   },
   {
-    q: "How does the WhatsApp confirmation workflow operate?",
-    a: "After you submit an enquiry, CampusCraft assigns a unique Enquiry ID and prepares a confirmation request for your WhatsApp number. Your enquiry changes to confirmed only after our webhook verifies your actual WhatsApp reply.",
+    q: "How quickly does work begin after submitting?",
+    a: "For fixed-price services paid online via UPI, cards, or netbanking, your order moves to Confirmed immediately, an official receipt is issued, and our administrator receives instant notifications. For custom Project Building enquiries, our coordinator reviews your scope and unlocks your quotation link.",
   },
   {
     q: "Can I upload my college PPT, Word, or LaTeX template?",
@@ -87,8 +87,8 @@ const howItWorksSteps = [
   },
   {
     num: "02",
-    title: "Confirm on WhatsApp",
-    desc: "Receive your unique Enquiry ID and send a verified confirmation reply so our coordinator receives your files immediately.",
+    title: "Pay online or request quote",
+    desc: "Checkout fixed-price services immediately via UPI, cards, or netbanking — or receive a tailored quotation for Project Building.",
   },
   {
     num: "03",
@@ -125,17 +125,17 @@ const DESK_TABS = [
     footnote: "Chapters, figures, and bibliography formatted to your university manual.",
   },
   {
-    id: "whatsapp",
-    label: "WhatsApp",
-    icon: WhatsappLogo,
-    folio: "Specimen C · Verified webhook",
-    title: "Enquiry CC-2026-001 status trail",
+    id: "payment",
+    label: "Online checkout",
+    icon: ShieldCheck,
+    folio: "Specimen C · Instant verification",
+    title: "Enquiry CC-2026-001 order & receipt",
     specs: [
-      { k: "After submit", v: "Awaiting WhatsApp confirmation" },
-      { k: "Verified reply", v: "Confirmed via Cloud API webhook" },
-      { k: "Next stage", v: "Coordinator calls to finalize" },
+      { k: "Checkout methods", v: "UPI, GPay, Cards, Netbanking" },
+      { k: "Verification", v: "Server-verified HMAC & webhook" },
+      { k: "Next stage", v: "Digital receipt + admin alert" },
     ],
-    footnote: "Opening a link never marks confirmed. Only your verified WhatsApp reply does.",
+    footnote: "Payments verify server-side via Razorpay signatures and trigger immediate admin alerts.",
   },
 ] as const;
 
@@ -151,7 +151,7 @@ export function HomePage() {
   usePageMeta({
     title: "CampusCraft | College Project Documentation & Custom Builds",
     description:
-      "Upload your college templates and project details. Get professionally prepared PPTs, project reports, synopses, and custom builds confirmed via WhatsApp.",
+      "Upload your college templates and project details. Get professionally prepared PPTs, project reports, synopses, and custom builds with secure online checkout.",
     path: "/",
     schema: {
       "@context": "https://schema.org",
@@ -340,12 +340,12 @@ export function HomePage() {
               <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#161923] p-6 sm:p-8 text-[#f4efe6] space-y-3">
                 <p className="font-mono text-xs text-[#d9aa5b] tabular">02 · The desk workflow</p>
                 <h2 className="heading-4 text-[#f4efe6]">
-                  Built from your college template and confirmed on WhatsApp
+                  Built from your college template with verified online checkout
                 </h2>
                 <p className="body-3 text-[#b3b6c2]">
-                  Attach your department PPTX, Word, or LaTeX archive alongside project details.
-                  Preview starting estimates immediately, confirm via WhatsApp, and agree on final
-                  pricing before work begins.
+                  Attach your department PPTX, Word, or LaTeX archive alongside project details. Pay
+                  fixed-price items directly via UPI or cards, or request a custom quotation for
+                  project builds.
                 </p>
               </div>
             </div>

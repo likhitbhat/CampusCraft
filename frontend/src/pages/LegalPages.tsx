@@ -55,7 +55,7 @@ export function TermsPage() {
   usePageMeta({
     title: "Terms of Service | CampusCraft",
     description:
-      "CampusCraft service guidelines, estimate pricing terms, and WhatsApp enquiry confirmation policy.",
+      "CampusCraft service guidelines, online payment receipts, custom quotations, and refund policy.",
     path: "/terms",
   });
 
@@ -77,9 +77,9 @@ export function TermsPage() {
             college template and project requirements.
           </p>
           <p>
-            Submitting an enquiry places it in awaiting confirmation status. An enquiry is marked
-            confirmed only after our webhook receives and verifies your confirmation message from
-            your registered WhatsApp number.
+            Fixed-price documentation services can be paid directly online via Razorpay (UPI, cards,
+            and netbanking). Custom Project Building requests require coordinator scope review before
+            unlocking online checkout on your student dashboard.
           </p>
           <p>
             Refund &amp; cancellation policy: Orders may be cancelled for a full refund before work

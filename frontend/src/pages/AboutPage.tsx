@@ -41,8 +41,8 @@ export function AboutPage() {
           },
           {
             icon: ShieldCheck,
-            title: "Human-led confirmation",
-            desc: "Zero forced online checkouts. Every enquiry is verified via WhatsApp and personally discussed before work begins.",
+            title: "Verified online checkout & receipts",
+            desc: "Pay fixed-price services immediately via UPI, cards, or netbanking, or request a tailored quote for custom builds.",
           },
         ].map((card) => (
           <Card key={card.title}>
@@ -58,11 +58,11 @@ export function AboutPage() {
       <Card className="bg-[#fdfbf7]">
         <CardContent className="p-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-3 max-w-2xl">
-            <h2 className="heading-4 text-[#1f1b16]">Our MVP commitment</h2>
+            <h2 className="heading-4 text-[#1f1b16]">Our platform commitment</h2>
             <ul className="space-y-2 body-6 text-[#5e554a]">
               <li className="flex items-center gap-2">
                 <CheckCircle size={16} className="shrink-0 text-[#8f6214]" />
-                <span>Transparent starting estimates with custom quotations when needed</span>
+                <span>Transparent starting estimates with custom quotations for full builds</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle size={16} className="shrink-0 text-[#8f6214]" />
@@ -70,7 +70,7 @@ export function AboutPage() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle size={16} className="shrink-0 text-[#8f6214]" />
-                <span>Official Meta WhatsApp Business Cloud API confirmation workflow</span>
+                <span>Server-verified Razorpay UPI/card checkout and instant admin notifications</span>
               </li>
             </ul>
           </div>

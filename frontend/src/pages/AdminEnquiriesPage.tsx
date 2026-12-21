@@ -31,7 +31,7 @@ import {
 } from "@/lib/dataService";
 import { getSupabaseErrorMessage } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
-import { formatBytes, formatDate, formatDateTime, formatInr } from "@/lib/utils";
+import { formatBytes, formatDate, formatInr } from "@/lib/utils";
 import { EnquiryStatus } from "@/types";
 
 const FILTER_TABS = [
@@ -53,7 +53,6 @@ const PAYMENT_FILTERS = [
 const ALL_STATUSES: EnquiryStatus[] = [
   "Draft",
   "Submitted",
-  "Awaiting WhatsApp Confirmation",
   "Confirmed",
   "Under Review",
   "Contacted",
@@ -445,11 +444,6 @@ export function AdminEnquiriesPage() {
                   <PaymentStatusBadge status={activeEnquiry.paymentStatus} />
                   {activeEnquiry.receiptNumber && (
                     <Badge variant="default">Receipt {activeEnquiry.receiptNumber}</Badge>
-                  )}
-                  {activeEnquiry.whatsapp.confirmedAt && (
-                    <Badge variant="emerald">
-                      WA confirmed {formatDateTime(activeEnquiry.whatsapp.confirmedAt)}
-                    </Badge>
                   )}
                 </div>
                 <p className="text-sm text-[#5e554a]">{activeEnquiry.projectInfo.projectTitle}</p>

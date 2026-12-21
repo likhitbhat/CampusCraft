@@ -158,26 +158,6 @@ export function buildClickToChatLink(phoneDigits: string, message: string): stri
 }
 
 export function mapEnquiryRow(row: DbEnquiryRow): Enquiry {
-  const fallbackConfirmText = `CONFIRM ${row.enquiry_id} - Hi CampusCraft, I confirm my project enquiry for "${row.project_info?.projectTitle || ""}".`;
-  const computedFallback = buildClickToChatLink(WHATSAPP_BUSINESS_NUMBER, fallbackConfirmText);
-
-  const whatsapp = {
-    confirmationSent: Boolean(row.whatsapp?.confirmationSent),
-    confirmationSentAt: row.whatsapp?.confirmationSentAt,
-    deliveryMode: row.whatsapp?.deliveryMode || "click_to_chat_fallback",
-    messageId: row.whatsapp?.messageId,
-    fallbackLink:
-      row.whatsapp?.fallbackLink ||
-      (row.status !== "Draft" ? computedFallback : undefined),
-    linkOpenedAt: row.whatsapp?.linkOpenedAt,
-    linkOpenedCount: Number(row.whatsapp?.linkOpenedCount || 0),
-    confirmedAt: row.whatsapp?.confirmedAt,
-    confirmedByPhone: row.whatsapp?.confirmedByPhone,
-    adminNotifiedAt: row.whatsapp?.adminNotifiedAt,
-    adminFallbackLink: row.whatsapp?.adminFallbackLink,
-    lastError: row.whatsapp?.lastError,
-  };
-
   const fallbackPaise = Math.max(
     0,
     Math.round(
@@ -201,7 +181,7 @@ export function mapEnquiryRow(row: DbEnquiryRow): Enquiry {
     files: Array.isArray(row.files) ? row.files : [],
     deliveredFiles: Array.isArray(row.delivered_files) ? row.delivered_files : [],
     status: row.status,
-    whatsapp,
+    whatsapp: row.whatsapp,
     adminNotes: row.admin_notes || "",
     adminResponses: Array.isArray(row.admin_responses) ? row.admin_responses : [],
     contactedAt: row.contacted_at || undefined,
@@ -465,19 +445,10 @@ export async function submitDraftEnquiry(enquiryId: string): Promise<Enquiry> {
       row = (notifyData as { enquiry: DbEnquiryRow }).enquiry;
     }
   } catch {
-    // Fallback link stays active
+    // Notification Edge Function optional during local setup
   }
 
   return mapEnquiryRow(row);
-}
-
-export async function recordWhatsappOpened(enquiryId: string): Promise<Enquiry> {
-  const client = requireSupabase();
-  const { data, error } = await client.rpc("record_whatsapp_link_opened", {
-    p_enquiry_id: enquiryId,
-  });
-  if (error || !data) throw new Error(error?.message || "Could not record WhatsApp click.");
-  return mapEnquiryRow(data as DbEnquiryRow);
 }
 
 // ---------------------------------------------------------------------------
@@ -669,7 +640,7 @@ export async function listAdminEnquiries(params: {
 
   if (params.status && params.status !== "all") {
     const filterMap: Record<string, string[]> = {
-      pending: ["Submitted", "Awaiting WhatsApp Confirmation"],
+      pending: ["Submitted"],
       confirmed: ["Confirmed"],
       contacted: ["Contacted"],
       in_progress: ["Under Review", "Work in Progress"],

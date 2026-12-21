@@ -143,7 +143,7 @@ export function Footer() {
           <p>© {new Date().getFullYear()} CampusCraft. All rights reserved.</p>
           <p className="inline-flex items-center gap-2 text-[#b3b6c2]">
             <WhatsappLogo size={16} className="text-[#4cc38a] shrink-0" />
-            <span>No online payments collected. Enquiries confirm directly on WhatsApp.</span>
+            <span>Secure online UPI/card checkout &amp; direct coordinator support.</span>
           </p>
         </div>
       </div>

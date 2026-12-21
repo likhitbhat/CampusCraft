@@ -7,7 +7,6 @@ const statusVariantMap: Record<
 > = {
   Draft: { variant: "default", dot: "bg-[#7b7266]" },
   Submitted: { variant: "default", dot: "bg-[#5e554a]" },
-  "Awaiting WhatsApp Confirmation": { variant: "amber", dot: "bg-[#a16207]" },
   Confirmed: { variant: "emerald", dot: "bg-[#15803d]" },
   "Under Review": { variant: "brass", dot: "bg-[#8f6214]" },
   Contacted: { variant: "navy", dot: "bg-[#d9aa5b]" },

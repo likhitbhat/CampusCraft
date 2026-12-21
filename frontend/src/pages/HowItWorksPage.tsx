@@ -1,26 +1,26 @@
-import { ArrowRight, CheckCircle, WhatsappLogo } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, CreditCard } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const steps = [
-  "Visit CampusCraft and explore available documentation services and starting prices.",
-  "Select one or more services (PPTs, Project/Internship Reports, Synopsis, Abstract, UML Diagrams, or Project Building).",
+  "Visit CampusCraft and explore available documentation services and transparent starting prices.",
+  "Select one or more services (PPTs, Project/Internship Reports, Synopsis, Abstract, or custom Project Building).",
   "Complete the multi-step submission form and upload your college templates, drafts, or source code ZIP.",
   "Review your dynamically calculated service price — fixed-price orders support instant Razorpay UPI/card checkout.",
   "Submit your enquiry so CampusCraft generates a unique Enquiry ID (such as CC-2026-001) and stores your files privately.",
-  "Pay immediately online (or request a custom quotation for Project Building, or confirm via WhatsApp).",
-  "Confirm your enquiry via WhatsApp. Only a verified WhatsApp webhook confirmation marks it Confirmed.",
-  "Once confirmed, our administrator immediately receives a complete WhatsApp alert.",
-  "Our coordinator personally contacts you on WhatsApp or phone to discuss requirements and finalize pricing.",
-  "Track progress from your Student Dashboard and download deliverables once completed.",
+  "Pay immediately online via UPI, GPay, cards, or netbanking (or await your coordinator quotation for Project Building).",
+  "Our payment verification webhook confirms your order, generates an official receipt, and moves your order to Confirmed.",
+  "Our administrator immediately receives real-time in-app, email, WhatsApp, and push alerts with your complete submission.",
+  "Our coordinator reviews your college template and coordinates any scope clarifications or custom build milestones.",
+  "Track live order status and download completed PPTs, reports, or deliverables directly from your Student Dashboard.",
 ];
 
 export function HowItWorksPage() {
   usePageMeta({
     title: "How It Works | CampusCraft",
     description:
-      "See CampusCraft's 10-step project submission, WhatsApp Business Cloud API confirmation, and personal coordinator workflow.",
+      "See CampusCraft's streamlined project submission, verified Razorpay checkout, and real-time delivery workflow.",
     path: "/how-it-works",
   });
 
@@ -30,8 +30,8 @@ export function HowItWorksPage() {
         <p className="font-mono text-xs text-[#8f6214] tabular">03 · End-to-end workflow</p>
         <h1 className="font-display heading-2 text-[#1f1b16]">How CampusCraft works</h1>
         <p className="body-3 text-[#5e554a] max-w-2xl">
-          Every enquiry follows a clear 10-step workflow powered by Meta WhatsApp Business Cloud
-          API confirmations and personal coordinator review.
+          Every project follows a clear 10-step workflow from template upload and server-verified
+          online payment to live dashboard delivery.
         </p>
       </div>
 
@@ -46,15 +46,15 @@ export function HowItWorksPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#15803d]/20 bg-[#fdfbf7] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-[#8f6214]/25 bg-[#fdfbf7] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="flex items-center gap-2 font-medium text-[#1f1b16]">
-            <WhatsappLogo size={18} className="text-[#15803d]" />
-            <span>Verified WhatsApp confirmation guarantee</span>
+            <CreditCard size={18} className="text-[#8f6214]" />
+            <span>Server-verified payment &amp; instant admin alerts</span>
           </p>
           <p className="body-6 text-[#5e554a]">
-            We never mark an enquiry confirmed just because a link was opened. Status transitions
-            only when WhatsApp delivers your confirmation reply to our webhook.
+            Orders are marked paid and confirmed only after Razorpay HMAC signature verification and
+            gateway capture checks complete server-side, alerting our admin team immediately.
           </p>
         </div>
         <Button asChild variant="navy" className="shrink-0">

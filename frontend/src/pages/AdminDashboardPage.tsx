@@ -82,11 +82,11 @@ export function AdminDashboardPage() {
       sub: "Needs follow-up",
     },
     { label: "Total enquiries", value: analytics?.totalEnquiries ?? 0, sub: "All submissions" },
-    { label: "New enquiries", value: analytics?.newEnquiries ?? 0, sub: "Submitted / awaiting" },
+    { label: "New enquiries", value: analytics?.newEnquiries ?? 0, sub: "Submitted status" },
     {
       label: "Confirmed enquiries",
       value: analytics?.confirmedEnquiries ?? 0,
-      sub: "Paid or WA verified",
+      sub: "Paid or admin confirmed",
     },
     {
       label: "Estimated pipeline value",

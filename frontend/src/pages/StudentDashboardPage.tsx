@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, FilePlus, WhatsappLogo } from "@phosphor-icons/react";
+import { Download, FilePlus, Receipt } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PaymentStatusBadge } from "@/components/enquiry/PaymentStatusBadge";
@@ -18,7 +18,7 @@ import { formatDate, formatInr } from "@/lib/utils";
 export function StudentDashboardPage() {
   usePageMeta({
     title: "Student Dashboard | CampusCraft",
-    description: "Track your submitted enquiries and WhatsApp confirmation status.",
+    description: "Track your submitted enquiries, online payments, receipts, and deliverables.",
     path: "/dashboard",
     noIndex: true,
   });
@@ -32,9 +32,11 @@ export function StudentDashboardPage() {
   });
 
   const enquiries = Array.isArray(data) ? data : [];
-  const confirmedCount = enquiries.filter((e) => Boolean(e.whatsapp.confirmedAt)).length;
-  const pendingWaCount = enquiries.filter(
-    (e) => e.status === "Awaiting WhatsApp Confirmation"
+  const confirmedCount = enquiries.filter(
+    (e) => e.paymentStatus === "paid" || e.status === "Confirmed"
+  ).length;
+  const pendingPayCount = enquiries.filter(
+    (e) => e.status !== "Draft" && e.status !== "Cancelled" && e.paymentStatus !== "paid"
   ).length;
   const completedCount = enquiries.filter((e) => e.status === "Completed").length;
 
@@ -60,8 +62,8 @@ export function StudentDashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Total enquiries", value: enquiries.length, sub: "All submissions" },
-          { label: "Awaiting WhatsApp", value: pendingWaCount, sub: "Needs confirmation reply" },
-          { label: "Confirmed enquiries", value: confirmedCount, sub: "Verified by webhook" },
+          { label: "Awaiting payment", value: pendingPayCount, sub: "Unpaid or quote review" },
+          { label: "Paid / confirmed", value: confirmedCount, sub: "Active orders" },
           { label: "Completed projects", value: completedCount, sub: "Delivered files ready" },
         ].map((stat) => (
           <Card key={stat.label}>
@@ -128,12 +130,11 @@ export function StudentDashboardPage() {
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-[#5e554a] pt-1">
                       <span className="inline-flex items-center gap-1.5">
-                        <WhatsappLogo size={14} className="text-[#15803d]" />
+                        <Receipt size={14} className="text-[#8f6214]" />
                         <span>
-                          WhatsApp:{" "}
-                          {enq.whatsapp.confirmedAt
-                            ? "Verified confirmed"
-                            : "Awaiting verified reply"}
+                          {enq.receiptNumber
+                            ? `Receipt ${enq.receiptNumber}`
+                            : "Online checkout available on details"}
                         </span>
                       </span>
                       {enq.adminResponses.length > 0 && (

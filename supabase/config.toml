@@ -3,9 +3,6 @@ project_id = "campuscraft"
 [functions.enquiry-notify]
 verify_jwt = true
 
-[functions.whatsapp-webhook]
-verify_jwt = false
-
 [functions.create-payment-order]
 verify_jwt = true
 

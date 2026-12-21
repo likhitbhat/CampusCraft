@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
     if (!rzpKeyId || !rzpKeySecret) {
       return new Response(
         JSON.stringify({
-          error: "Online payment gateway is not configured yet. Please contact support or confirm on WhatsApp.",
+          error: "Online payment gateway is not configured yet. Please contact CampusCraft support.",
         }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
