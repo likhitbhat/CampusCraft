@@ -1,12 +1,17 @@
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://campuscraft-puce.vercel.app",
+  "https://campuscraft.onrender.com",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ];
 
+const RENDER_SUBDOMAIN_RE = /^https:\/\/campuscraft(-[a-z0-9-]+)?\.onrender\.com$/;
+
 export function isOriginAllowed(origin: string | null): boolean {
   if (!origin) return true;
-  const extra = (Deno.env.get("ALLOWED_ORIGIN") || "")
+  if (RENDER_SUBDOMAIN_RE.test(origin)) return true;
+  const extraRaw = Deno.env.get("ALLOWED_ORIGIN") || Deno.env.get("ALLOWED_ORIGINS") || "";
+  const extra = extraRaw
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);

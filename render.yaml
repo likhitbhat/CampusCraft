@@ -1,46 +1,43 @@
 services:
   - type: web
-    name: campuscraft-api
-    runtime: node
-    plan: free
-    rootDir: backend
-    buildCommand: npm install && npm run build
-    startCommand: npm start
-    healthCheckPath: /api/health
+    name: campuscraft
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains; preload
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com;"
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: PORT
-        value: "10000"
-      - key: FRONTEND_URL
+      - key: NODE_VERSION
+        value: "20"
+      - key: VITE_SUPABASE_URL
+        value: https://obenqawicxfyyotgatgo.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY
         sync: false
-      - key: MONGODB_URI
-        sync: false
-      - key: USE_IN_MEMORY_DB
-        value: "false"
-      - key: JWT_SECRET
-        generateValue: true
-      - key: JWT_EXPIRES_IN
-        value: 7d
-      - key: ADMIN_NAME
-        value: CampusCraft Admin
-      - key: ADMIN_EMAIL
-        value: admin@campuscraft.in
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: ADMIN_WHATSAPP_NUMBER
-        value: "+919113872294"
-      - key: WHATSAPP_API_VERSION
-        value: v21.0
-      - key: WHATSAPP_BUSINESS_NUMBER
+      - key: VITE_WHATSAPP_BUSINESS_NUMBER
         value: "919113872294"
-      - key: WHATSAPP_VERIFY_TOKEN
-        generateValue: true
-      - key: WHATSAPP_PHONE_NUMBER_ID
-        sync: false
-      - key: WHATSAPP_ACCESS_TOKEN
-        sync: false
-      - key: WHATSAPP_APP_SECRET
-        sync: false
-      - key: STORAGE_PROVIDER
-        value: local

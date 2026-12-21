@@ -24,7 +24,12 @@ Configure in **Supabase Dashboard -> Edge Functions -> Secrets**:
 - Email (Resend): `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL=bhatlikhit297@gmail.com`
 - Admin WhatsApp Alert (optional): `ADMIN_WHATSAPP_NUMBER=+919113872294`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`
 - Instant Push (optional): `ADMIN_TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_CHAT_ID`, `ADMIN_ALERT_WEBHOOK_URL`
-- App & CORS: `APP_URL=https://campuscraft-puce.vercel.app`, `ALLOWED_ORIGIN=https://campuscraft-puce.vercel.app`
+- App & CORS: `APP_URL=https://campuscraft.onrender.com`, `ALLOWED_ORIGIN=https://campuscraft.onrender.com,https://campuscraft-puce.vercel.app`
 
 Webhook URL to register externally:
 - **Razorpay Dashboard -> Webhooks:** `https://obenqawicxfyyotgatgo.supabase.co/functions/v1/razorpay-webhook` (events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`)
+
+## 4. Deploy Frontend as a Render Static Site (`render.yaml`)
+1. In **Render Dashboard -> New -> Blueprint**, connect `likhitbhat/CampusCraft` (`main` branch). Render automatically reads `render.yaml` (`runtime: static`, `rootDir: frontend`, `npm ci && npm run build`, `staticPublishPath: dist`, SPA rewrite `/* -> /index.html`, and strict CSP/HSTS headers).
+2. Enter `VITE_SUPABASE_ANON_KEY` when prompted (other variables `NODE_VERSION=20`, `VITE_SUPABASE_URL`, and `VITE_WHATSAPP_BUSINESS_NUMBER` are pre-filled in `render.yaml`).
+3. After Render publishes your site URL (e.g. `https://campuscraft.onrender.com`), add `https://<your-render-domain>/**` to **Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs**.
